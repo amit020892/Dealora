@@ -51,7 +51,7 @@
     },
     "dealora-admin": {
       "projectType": "application",
-      "root": "admin",
+      "root": "src/admin",
       "sourceRoot": "src",
       "architect": {
         "build": {
@@ -97,7 +97,7 @@
     },
     "dealora-partner": {
       "projectType": "application",
-      "root": "partner",
+      "root": "src/partner",
       "sourceRoot": "src",
       "architect": {
         "build": {
