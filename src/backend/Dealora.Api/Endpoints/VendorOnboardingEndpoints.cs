@@ -67,6 +67,18 @@ public static class VendorOnboardingEndpoints
             .Select(x => new { x.Id, x.BusinessName, x.ContactName, x.Email, x.Phone, x.City, x.Status, x.ValidationNotes, x.CreatedAt, x.ValidatedAt })
             .ToListAsync()));
 
+        admin.MapPost("/applications/{id:guid}/reject", async (Guid id, DealoraDbContext db) =>
+        {
+            var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.Id == id && x.Status != "Approved" && x.Status != "Rejected");
+            if (application is null) return Results.NotFound(new { message = "Application was not found or has already been processed." });
+            application.Status = "Rejected";
+            application.ReviewedAt = DateTimeOffset.UtcNow;
+            application.ApprovalTokenHash = "";
+            application.ApprovalTokenExpiresAt = null;
+            await db.SaveChangesAsync();
+            return Results.Ok(new { message = "Vendor application rejected." });
+        });
+
         admin.MapPost("/approve", async (ApproveVendorRequest request, DealoraDbContext db) =>
         {
             var tokenHash = VendorApplicationProcessor.HashToken(request.ApprovalToken ?? "");
