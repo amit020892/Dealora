@@ -5,9 +5,9 @@
     "types": []
   },
   "files": [
-    "src/main.ts",
-    "src/admin-main.ts",
-    "src/partner-main.ts"
+    "src/main.ts"
   ],
-  "include": ["src/**/*.d.ts"]
+  "include": [
+    "src/**/*.d.ts"
+  ]
 }

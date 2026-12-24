@@ -429,3 +429,4 @@ FodyWeavers.xsd
 *.db
 *.db-shm
 *.db-wal
+\n# Angular workspace build output\n**/dist/\n**/.angular/\n**/out-tsc/\n

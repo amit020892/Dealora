@@ -60,14 +60,16 @@ Write-Host 'Restoring .NET packages...' -ForegroundColor Cyan
 dotnet restore (Join-Path $root 'src/backend/Dealora.Api/Dealora.Api.csproj')
 if ($LASTEXITCODE -ne 0) { throw 'dotnet restore failed.' }
 
-Write-Host 'Installing Angular packages...' -ForegroundColor Cyan
-Push-Location (Join-Path $root 'src/web/dealora-customer')
-try {
-    npm install
-    if ($LASTEXITCODE -ne 0) { throw 'npm install failed.' }
-}
-finally {
-    Pop-Location
+foreach ($app in @('dealora-customer', 'dealora-admin', 'dealora-partner')) {
+    Write-Host "Installing Angular packages for $app..." -ForegroundColor Cyan
+    Push-Location (Join-Path $root "src/web/$app")
+    try {
+        npm install
+        if ($LASTEXITCODE -ne 0) { throw "npm install failed for $app." }
+    }
+    finally {
+        Pop-Location
+    }
 }
 
 Write-Host 'Dealora setup complete. You can now run scripts/run-api.ps1 and scripts/run-web.ps1.' -ForegroundColor Green

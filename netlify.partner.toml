@@ -1,6 +1,6 @@
 [build]
-  base = "src/web/dealora-customer"
-  command = "npm install && node scripts/write-api-config.mjs && npm run build:partner"
+  base = "src/web/dealora-partner"
+  command = "npm install && node scripts/write-api-config.mjs && npm run build"
   publish = "dist/dealora-partner"
 
 [[redirects]]
