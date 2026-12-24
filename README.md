@@ -9,9 +9,9 @@ Dealora is a multi-vendor offers marketplace with a customer catalogue, an opera
 - **Public customer preview:** after GitHub Pages is enabled and the demo workflow deploys, visit https://amit020892.github.io/Dealora/.
 - **Local admin/vendor demo:** requires the .NET API and a JWT from a trusted identity provider. No SQL Server or PostgreSQL installation is needed.
 
-Requirements: .NET 10 SDK and Node.js 22+.
+On Windows, run `scripts/setup.ps1` (PowerShell) or `scripts/setup.bat`. The setup scripts check for the **.NET 10 SDK** and **Node.js 22+** and install missing prerequisites through **Windows Package Manager (winget)**. They then restore .NET packages and install Angular npm packages. If winget is unavailable, install/update **App Installer** from Microsoft Store and rerun setup. An internet connection is required for first-time installation and package restore.
 
-1. Run `scripts/setup.ps1` (Windows PowerShell) or `scripts/setup.bat`.
+1. Run `scripts/setup.ps1` or `scripts/setup.bat`.
 2. Run `scripts/run-api.ps1` in one terminal.
 3. Run `scripts/run-web.ps1` in another terminal.
 4. Open http://localhost:4200.
