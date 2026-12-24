@@ -67,20 +67,19 @@ public static class VendorOnboardingEndpoints
             .Select(x => new { x.Id, x.BusinessName, x.ContactName, x.Email, x.Phone, x.City, x.Status, x.ValidationNotes, x.CreatedAt, x.ValidatedAt })
             .ToListAsync()));
 
-        admin.MapPost("/approve", async (ApproveVendorRequest request, DealoraDbContext db, IDealoraEmailSender email, IConfiguration config) =>
+        admin.MapPost("/approve", async (ApproveVendorRequest request, DealoraDbContext db) =>
         {
             var tokenHash = VendorApplicationProcessor.HashToken(request.ApprovalToken ?? "");
             var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.ApprovalTokenHash == tokenHash && x.Status == "AwaitingAdminApproval" && x.ApprovalTokenExpiresAt > DateTimeOffset.UtcNow);
             if (application is null) return Results.NotFound(new { message = "Approval link is invalid, expired or already used." });
             if (await db.Vendors.AnyAsync(x => x.Email == application.Email)) return Results.Conflict(new { message = "A vendor account already exists for this email." });
-            var vendor = new Vendor { BusinessName = application.BusinessName, ContactName = application.ContactName, Email = application.Email, Phone = application.Phone, City = application.City, PasswordHash = application.PasswordHash, Status = "Approved" };
+            var vendor = new Vendor { BusinessName = application.BusinessName, ContactName = application.ContactName, Email = application.Email, Phone = application.Phone, City = application.City, PasswordHash = application.PasswordHash, Status = "Approved", ApprovalNotificationPending = true };
             db.Vendors.Add(vendor);
             application.Status = "Approved";
             application.ReviewedAt = DateTimeOffset.UtcNow;
             application.ApprovalTokenHash = "";
             application.ApprovalTokenExpiresAt = null;
             await db.SaveChangesAsync();
-            try { var partnerUrl = config["PortalUrls:Partner"] ?? "http://localhost:4400"; await email.SendAsync(vendor.Email, "Your Dealora vendor account is approved", $"<h2>Welcome to Dealora</h2><p>Your vendor account for <b>{System.Net.WebUtility.HtmlEncode(vendor.BusinessName)}</b> has been approved.</p><p>You can now sign in and create offers: <a href=\"{partnerUrl}\">{partnerUrl}</a></p>"); } catch { /* Approval is durable; email delivery can be retried operationally. */ }
             return Results.Ok(new { message = "Vendor approved. The account is now eligible to sign in and create offers.", vendorId = vendor.Id });
         });
 
