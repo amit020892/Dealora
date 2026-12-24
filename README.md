@@ -56,3 +56,30 @@ GitHub Actions builds all three independent artifacts. Netlify deployment is man
 This is a demo foundation, not a production commerce platform. The customer UI includes a simulated cart, checkout, payment confirmation and demo voucher claim codes. Real payment processing, durable orders/vouchers, customer identity, QR redemption, commissions, settlements and production hosting remain future work. SQLite uses `EnsureCreated` for the demo; create and test a provider-specific migration baseline before production.
 
 See [Demo guide](docs/demo.md), [Vendor onboarding](docs/vendor-onboarding.md), [Offer content standard](docs/offer-content-standard.md), [Architecture](docs/architecture/overview.md), [Access control](docs/security/access-control.md) and [Deployment](docs/deployment/pipelines.md).
+
+
+## Regions, languages and currencies
+
+The customer storefront supports these initial market profiles:
+
+| Region | Default language | Locale | Currency |
+|---|---|---|---|
+| India | English (Hindi selectable) | en-IN / hi-IN | INR |
+| Australia | English | en-AU | AUD |
+| Japan | Japanese | ja-JP | JPY |
+| Vietnam | Vietnamese | vi-VN | VND |
+| Indonesia | Indonesian | id-ID | IDR |
+
+Customers can independently change region, language and display currency from the storefront header. Region selection applies that market's default language and currency. The selected preferences are retained in browser local storage. Customer-facing offer prices, detail pages, cart totals, savings and demo checkout amounts are converted from the marketplace's INR base price and formatted with the selected locale using the browser Intl.NumberFormat API.
+
+Daily exchange rates are loaded from [ExchangeRate-API Open Access](https://www.exchangerate-api.com), cached in the browser for 24 hours and shown with the provider's update timestamp and attribution. This feed is indicative and daily-updated, not a guaranteed transaction or settlement rate. If a currency rate is unavailable, the storefront displays the source INR amount rather than inventing a conversion. The demo checkout remains simulated; production orders must use server-calculated locked exchange rates and settlement rules.
+
+Runtime translation JSON resources are in src/web/dealora-customer/src/assets/i18n (en, hi, ja, vi, id). The current translated UI covers primary navigation, category labels, offer discovery actions, cart, checkout and order confirmation. Vendor-authored offer descriptions and legal terms remain in the language supplied by the vendor.
+
+### Build and validate translations (Windows)
+
+- scripts/build-i18n.ps1 -Sync — synchronize missing translation keys from English, validate all locale files, then build customer, admin and vendor Angular portals.
+- scripts/build-i18n.bat — same workflow from Command Prompt.
+- node scripts/i18n/build.mjs — validate translation key parity and build without modifying translation files.
+
+When a new UI key is introduced, add it to en.json and translate it in hi.json, ja.json, vi.json and id.json. Run the PowerShell or BAT script before submitting changes.
