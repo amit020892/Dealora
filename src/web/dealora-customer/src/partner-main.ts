@@ -25,7 +25,7 @@ class PartnerApp{
  offer={title:'',description:'',categoryId:'',price:0,originalPrice:0,imageUrl:'',startsAt:this.date(0),endsAt:this.date(30)};
  private url(p:string){return this.api+p;}private headers(){return new HttpHeaders({Authorization:'Bearer '+this.token});}
  submitRegistration(){this.registrationError='';this.submitting=true;this.http.post<{message:string}> (this.url('/api/v1/vendor-onboarding/register'),{...this.registration,invitationToken:this.invitationToken}).subscribe({next:r=>{this.registered=true;this.registrationMessage=r.message||this.registrationMessage;this.submitting=false;},error:e=>{this.registrationError=e.error?.message||e.error?.errors?.registration?.[0]||'Registration could not be submitted. Check the invitation and try again.';this.submitting=false;}});}
- login(){this.http.post<{accessToken:string}>(this.url('/api/v1/demo/login'),{email:this.email,password:this.password}).subscribe({next:r=>{this.token=r.accessToken;this.password='';this.load();},error:e=>this.fail(e)});}
+ login(){this.http.post<{accessToken:string}>(this.url('/api/v1/vendor-onboarding/login'),{email:this.email,password:this.password}).subscribe({next:r=>{this.token=r.accessToken;this.password='';this.load();},error:e=>this.fail(e)});}
  useToken(){this.token=this.tokenInput.trim();this.tokenInput='';this.load();}
  logout(){this.token='';this.offers=[];}
  load(){this.error='';this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:e=>this.fail(e)});this.http.get<Offer[]>(this.url('/api/v1/partner/offers'),{headers:this.headers()}).subscribe({next:x=>this.offers=x,error:e=>this.fail(e)});}
