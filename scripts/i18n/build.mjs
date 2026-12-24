@@ -4,10 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const webRoot = path.join(root, 'src', 'web', 'dealora-customer');
-const localeDir = path.join(webRoot, 'src', 'assets', 'i18n');
+const customerRoot = path.join(root, 'src', 'web', 'dealora-customer');
+const localeDir = path.join(customerRoot, 'src', 'assets', 'i18n');
 const locales = ['en', 'hi', 'ja', 'vi', 'id'];
 const sync = process.argv.includes('--sync');
+const validateOnly = process.argv.includes('--validate-only');
 
 function readLocale(locale) {
   const file = path.join(localeDir, locale + '.json');
@@ -17,7 +18,7 @@ function readLocale(locale) {
 
 const source = readLocale('en').data;
 const sourceKeys = Object.keys(source).sort();
-let errors = [];
+const errors = [];
 for (const locale of locales.filter(x => x !== 'en')) {
   const { file, data } = readLocale(locale);
   const missing = sourceKeys.filter(key => !(key in data));
@@ -34,8 +35,13 @@ if (errors.length) {
   process.exit(1);
 }
 console.log('Translation files validated: ' + locales.join(', '));
-if (process.argv.includes('--validate-only')) process.exit(0);
-console.log('Building all Dealora Angular portals...');
+if (validateOnly) process.exit(0);
+
 const command = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const result = spawnSync(command, ['run', 'build:all'], { cwd: webRoot, stdio: 'inherit', shell: process.platform === 'win32' });
-process.exit(result.status ?? 1);
+for (const app of ['dealora-customer', 'dealora-admin', 'dealora-partner']) {
+  const cwd = path.join(root, 'src', 'web', app);
+  console.log('Building ' + app + ' from ' + path.relative(root, cwd));
+  const result = spawnSync(command, ['run', 'build'], { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+console.log('All three independent Dealora web applications built successfully.');
