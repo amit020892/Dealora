@@ -24,20 +24,20 @@ type VendorApplication={id:string;businessName:string;contactName:string;email:s
  <article class="panel full" id="offers"><div class="panel-head"><div><small>CAMPAIGN MANAGEMENT</small><h2>Offers</h2></div><button (click)="showOffer=!showOffer">+ Create offer</button></div><form class="offer-form" *ngIf="showOffer" (ngSubmit)="createOffer()"><input [(ngModel)]="offer.title" name="ot" placeholder="Offer title" required><input [(ngModel)]="offer.description" name="od" placeholder="Description" required><select [(ngModel)]="offer.categoryId" name="oc" required><option value="">Select category</option><option *ngFor="let c of categories" [value]="c.id">{{c.name}}</option></select><select [(ngModel)]="offer.vendorId" name="ov"><option value="">Dealora offer</option><option *ngFor="let v of vendors" [value]="v.id">{{v.businessName}}</option></select><input [(ngModel)]="offer.price" name="op" type="number" min="0" placeholder="Offer price" required><input [(ngModel)]="offer.originalPrice" name="oo" type="number" min="1" placeholder="Original price" required><input [(ngModel)]="offer.imageUrl" name="oi" placeholder="Primary image URL">
 <fieldset class="detail-group"><legend>Deal story & highlights</legend>
 <input [(ngModel)]="offer.details.subtitle" name="osub" placeholder="Short subtitle">
-<textarea [(ngModel)]="offer.details.highlights" name="ohigh" placeholder="Highlights — one per line"></textarea>
+<textarea [(ngModel)]="offer.details.highlights" name="ohigh" required placeholder="Highlights — one per line"></textarea>
 <textarea [(ngModel)]="offer.details.aboutDeal" name="oabout" placeholder="About this deal / merchant story"></textarea>
-<textarea [(ngModel)]="offer.details.whatsIncluded" name="oinc" placeholder="What's included"></textarea>
+<textarea [(ngModel)]="offer.details.whatsIncluded" name="oinc" required placeholder="What's included"></textarea>
 <textarea [(ngModel)]="offer.details.whatsExcluded" name="oexc" placeholder="What's not included"></textarea></fieldset>
 <fieldset class="detail-group"><legend>Redemption & booking</legend>
 <select [(ngModel)]="offer.details.redemptionType" name="ored"><option>InStore</option><option>Online</option><option>Appointment</option><option>Delivery</option><option>Event</option></select>
 <select [(ngModel)]="offer.details.bookingRequired" name="obook"><option>No</option><option>Yes</option><option>Recommended</option></select>
-<textarea [(ngModel)]="offer.details.redemptionInstructions" name="oinst" placeholder="How to redeem"></textarea>
+<textarea [(ngModel)]="offer.details.redemptionInstructions" name="oinst" required placeholder="How to redeem"></textarea>
 <input [(ngModel)]="offer.details.bookingUrl" name="oburl" placeholder="Booking URL"><input [(ngModel)]="offer.details.bookingPhone" name="obphone" placeholder="Booking phone">
 <input [(ngModel)]="offer.details.validDays" name="ovdays" placeholder="Valid days"><input [(ngModel)]="offer.details.validHours" name="ovhours" placeholder="Valid hours">
 <input [(ngModel)]="offer.details.blackoutDates" name="oblack" placeholder="Blackout dates"><input [(ngModel)]="offer.details.voucherValidity" name="ovoucher" placeholder="Voucher validity">
 <input [(ngModel)]="offer.details.advanceNotice" name="oadvance" placeholder="Advance booking notice"></fieldset>
 <fieldset class="detail-group"><legend>Fine print, limits & policies</legend>
-<textarea [(ngModel)]="offer.details.finePrint" name="ofine" placeholder="Fine print and restrictions"></textarea>
+<textarea [(ngModel)]="offer.details.finePrint" name="ofine" required placeholder="Fine print and restrictions"></textarea>
 <input [(ngModel)]="offer.details.purchaseLimit" name="oplimit" placeholder="Purchase limit per customer"><input [(ngModel)]="offer.details.totalVoucherLimit" name="otlimit" placeholder="Total voucher cap">
 <input [(ngModel)]="offer.details.dailyCapacity" name="odaily" placeholder="Daily redemption capacity"><input [(ngModel)]="offer.details.guestLimit" name="oguest" placeholder="Guest / group limit">
 <input [(ngModel)]="offer.details.ageRestriction" name="oage" placeholder="Age restriction"><input [(ngModel)]="offer.details.serviceDuration" name="oduration" placeholder="Service duration">
@@ -50,7 +50,7 @@ type VendorApplication={id:string;businessName:string;contactName:string;email:s
 <textarea [(ngModel)]="offer.details.galleryImageUrls" name="ogallery" placeholder="Gallery image URLs — one per line"></textarea>
 <textarea [(ngModel)]="offer.details.optionTiers" name="otier" placeholder="Option / price tiers"></textarea>
 <input [(ngModel)]="offer.details.productSku" name="osku" placeholder="Product SKU"><input [(ngModel)]="offer.details.stockQuantity" name="ostock" placeholder="Stock quantity">
-<textarea [(ngModel)]="offer.details.shippingDetails" name="oship" placeholder="Shipping / delivery details"></textarea></fieldset>
+<textarea [(ngModel)]="offer.details.shippingDetails" name="oship" placeholder="Shipping / delivery details"></textarea><input [(ngModel)]="offer.details.seoTitle" name="oseoTitle" placeholder="SEO title"><textarea [(ngModel)]="offer.details.seoDescription" name="oseoDescription" placeholder="SEO description"></textarea></fieldset>
 <input [(ngModel)]="offer.startsAt" name="os" type="date" required><input [(ngModel)]="offer.endsAt" name="oe" type="date" required><label><input [(ngModel)]="offer.isFeatured" name="of" type="checkbox"> Featured</label><select [(ngModel)]="offer.status" name="ost"><option>Draft</option><option>Published</option></select><button>Create offer</button></form><div class="offer-row" *ngFor="let o of offers"><div><b>{{o.title}}</b><small>{{o.vendorName}} · {{o.categoryName}} · ₹{{o.price}}</small></div><div class="actions"><span class="status" [class.pending]="o.status==='PendingApproval'">{{o.status}}</span><button *ngIf="o.status==='PendingApproval'" (click)="moderate(o,'approve')">Approve</button><button class="reject" *ngIf="o.status==='PendingApproval'" (click)="moderate(o,'reject')">Reject</button></div></div><p class="empty" *ngIf="!offers.length">Create your first marketplace offer.</p></article></section></ng-container>
  <p class="error global-error" *ngIf="error && token">{{error}}</p><footer>DEALORA ADMINISTRATION <span>Discover Deals. Unlock Experiences.</span></footer></main>
 </div>`})
