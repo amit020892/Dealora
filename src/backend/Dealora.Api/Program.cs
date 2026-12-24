@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Dealora.Api.Data;
 using Dealora.Api.Endpoints;
+using Dealora.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -51,6 +52,8 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Admin"));
     options.AddPolicy("VendorOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Vendor"));
 });
+builder.Services.AddScoped<IDealoraEmailSender, SmtpDealoraEmailSender>();
+builder.Services.AddHostedService<VendorApplicationProcessor>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -124,6 +127,7 @@ app.MapGet("/api/v1/admin/overview", (DealoraDbContext db) => Results.Ok(new { m
     .RequireAuthorization("AdminOnly");
 
 app.MapManagementEndpoints();
+app.MapVendorOnboardingEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
