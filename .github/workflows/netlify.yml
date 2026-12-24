@@ -1,0 +1,41 @@
+name: Netlify Deploy
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/web/dealora-customer/**'
+      - 'netlify.toml'
+      - '.github/workflows/netlify.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    name: Build and deploy customer web to Netlify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configure runtime API URL
+        working-directory: src/web/dealora-customer
+        env:
+          DEALORA_API_URL: ${{ secrets.DEALORA_API_URL }}
+        run: |
+          mkdir -p src/assets
+          printf 'globalThis.DEALORA_API_URL = "%s";\n' "$DEALORA_API_URL" > src/assets/config.js
+      - run: npm install
+        working-directory: src/web/dealora-customer
+      - run: npm run build
+        working-directory: src/web/dealora-customer
+      - name: Deploy production site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "Configure NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID repository secrets."
+            exit 1
+          fi
+          npx --yes netlify-cli deploy --prod --dir=src/web/dealora-customer/dist/dealora-customer/browser --site="$NETLIFY_SITE_ID"
