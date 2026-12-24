@@ -1,0 +1,41 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    name: Build .NET API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore src/backend/Dealora.Api/Dealora.Api.csproj
+      - run: dotnet build src/backend/Dealora.Api/Dealora.Api.csproj --configuration Release --no-restore
+      - run: dotnet publish src/backend/Dealora.Api/Dealora.Api.csproj --configuration Release --no-build --output artifacts/api
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dealora-api
+          path: artifacts/api
+  customer-web:
+    name: Build Angular customer app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        working-directory: src/web/dealora-customer
+      - run: npm run build
+        working-directory: src/web/dealora-customer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dealora-customer-web
+          path: src/web/dealora-customer/dist/dealora-customer/browser
