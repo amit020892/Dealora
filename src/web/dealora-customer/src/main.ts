@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { HttpClient, HttpHeaders, provideHttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +27,7 @@ const demoOffers:Offer[]=[
  template:`
  <header class="topbar"><a class="brand" href="./"><span class="brand-mark">D</span> dealora</a><nav><a href="#categories">Categories</a><a href="#offers">Explore deals</a></nav><a class="signin" href="/#offers">Discover</a></header>
  <main *ngIf="!isAdmin&&!isPartner">
- <section class="hero"><div class="hero-copy"><span class="eyebrow">GOOD DEALS. GREAT DAYS.</span><h1>Little moments.<br><em>Better deals.</em></h1><p>Discover handpicked offers from places you'll love. More experiences, less spending.</p><a class="primary" href="#offers">Explore offers <span>→</span></a><div class="trust">✦ Curated local experiences <span>·</span> Fresh deals, every day</div></div><div class="hero-art"><div class="sun"></div><div class="hero-card"><span>DEAL OF THE DAY</span><strong>Make today<br>more delicious.</strong><small>Save up to 40%</small><b>✦</b></div><div class="floating f1">✦ Great finds</div><div class="floating f2">Up to 40% off</div></div></section>
+ <section class="hero"><div class="hero-copy"><span class="eyebrow">GOOD DEALS. GREAT DAYS.</span><h1>Little moments.<br><em>Better deals.</em></h1><p>Discover handpicked offers from places you'll love. More experiences, less spending.</p><a class="primary" href="#offers">Explore offers <span>→</span></a><div class="trust">✦ Curated local experiences <span>·</span> Fresh deals, every day</div></div><div class="hero-art"><div class="hero-carousel" [style.backgroundImage]="'linear-gradient(90deg,rgba(35,25,18,.78),rgba(35,25,18,.08)),url('+heroSlides[activeSlide].image+')'"><div class="hero-slide-copy"><span>{{heroSlides[activeSlide].eyebrow}}</span><strong>{{heroSlides[activeSlide].title}}</strong><small>{{heroSlides[activeSlide].subtitle}}</small><a href="#offers">Explore this deal →</a></div><div class="carousel-controls"><button type="button" aria-label="Previous slide" (click)="previousSlide()">‹</button><span>{{activeSlide+1}} / {{heroSlides.length}}</span><button type="button" aria-label="Next slide" (click)="nextSlide()">›</button></div></div></div></section>
  <section id="categories" class="section"><div class="section-head"><div><span class="eyebrow">BROWSE YOUR WAY</span><h2>What are you in the mood for?</h2></div></div><div class="categories"><a *ngFor="let c of categories" href="#offers" class="category"><span class="cat-icon">{{icon(c.icon)}}</span><strong>{{c.name}}</strong><small>{{c.description}}</small></a></div></section>
  <section id="offers" class="section offers-section"><div class="section-head"><div><span class="eyebrow">HANDPICKED FOR YOU</span><h2>Today's irresistible offers</h2></div><span class="muted">Fresh finds. Lovely prices.</span></div><div class="offer-grid"><article *ngFor="let o of offers" class="offer"><div class="offer-image" [style.backgroundImage]="'url('+o.imageUrl+')'"><span class="discount">{{o.discountPercent}}% OFF</span><span *ngIf="o.isFeatured" class="featured">✦ FEATURED</span></div><div class="offer-body"><small>{{o.merchantName}} · {{o.categoryName}}</small><h3>{{o.title}}</h3><p>{{o.description}}</p><div class="price"><strong>₹{{o.price}}</strong><del>₹{{o.originalPrice}}</del><span>Save ₹{{o.originalPrice-o.price}}</span></div></div></article></div><p *ngIf="loading" class="muted">Finding lovely deals for you…</p></section></main>
 
@@ -44,19 +44,28 @@ const demoOffers:Offer[]=[
  <div class="portal-grid"><section class="panel"><div class="panel-title"><div><span class="eyebrow">NEW CAMPAIGN</span><h2>Create an offer</h2></div></div><form (ngSubmit)="createPartnerOffer()"><input [(ngModel)]="partnerOffer.title" name="pTitle" placeholder="Offer title" required><textarea [(ngModel)]="partnerOffer.description" name="pDescription" placeholder="Describe what customers get" required></textarea><select [(ngModel)]="partnerOffer.categoryId" name="pCategory" required><option value="">Choose category</option><option *ngFor="let c of categories" [value]="c.id">{{c.name}}</option></select><input [(ngModel)]="partnerOffer.price" name="pPrice" type="number" placeholder="Offer price" required><input [(ngModel)]="partnerOffer.originalPrice" name="pOriginal" type="number" placeholder="Original price" required><input [(ngModel)]="partnerOffer.imageUrl" name="pImage" placeholder="Image URL"><input [(ngModel)]="partnerOffer.startsAt" name="pStart" type="date" required><input [(ngModel)]="partnerOffer.endsAt" name="pEnd" type="date" required><button type="submit">Submit for review</button></form></section><section class="panel"><div class="panel-title"><div><span class="eyebrow">CAMPAIGNS</span><h2>Your offers</h2></div><span class="count">{{partnerOffers.length}}</span></div><div class="record" *ngFor="let o of partnerOffers"><div><strong>{{o.title}}</strong><small>{{o.categoryName}} · ₹{{o.price}}</small></div><span class="status">{{o.status}}</span></div><p class="muted" *ngIf="partnerOffers.length===0">Your submitted offers will appear here.</p></section></div></main>
  <footer><a class="brand" href="/">✦ dealora</a><span>Discover Deals. Unlock Experiences.</span><small>© 2026 Dealora</small></footer>`
 })
-class AppComponent implements OnInit {
+class AppComponent implements OnInit, OnDestroy {
  private readonly http=inject(HttpClient);
  private readonly apiUrl=globalThis.DEALORA_API_URL?.trim()||'';
  readonly isAdmin=false;
  readonly isPartner=false;
- categories=demoCategories; offers=demoOffers; loading=true; token=''; demoEmail=''; demoPassword=''; error='';
+ categories=demoCategories; offers=demoOffers; loading=true; token='';
+ heroSlides=[
+  {eyebrow:'A LITTLE MORE DELICIOUS',title:'Good food. Better prices.',subtitle:'Discover local dining favourites.',image:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200'},
+  {eyebrow:'TIME TO UNWIND',title:'Make room for you.',subtitle:'Wellness moments worth looking forward to.',image:'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1200'},
+  {eyebrow:'FIND YOUR NEXT FAVOURITE',title:'Lovely finds. Lovely savings.',subtitle:'Shop something special for less.',image:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200'}
+ ];
+ activeSlide=0; private carouselTimer?:ReturnType<typeof setInterval>; demoEmail=''; demoPassword=''; error='';
  agents:Agent[]=[];vendors:Vendor[]=[];adminOffers:Offer[]=[];partnerOffers:Offer[]=[];
  agent={fullName:'',email:'',phone:'',region:''};
  vendor={businessName:'',contactName:'',email:'',phone:'',city:'',agentId:'',status:'Pending'};
  offer={title:'',description:'',categoryId:'',vendorId:'',price:0,originalPrice:0,imageUrl:'',isFeatured:false,startsAt:this.dateOffset(0),endsAt:this.dateOffset(30),status:'Draft'};
  partnerOffer={title:'',description:'',categoryId:'',price:0,originalPrice:0,imageUrl:'',startsAt:this.dateOffset(0),endsAt:this.dateOffset(30)};
  get pendingCount(){return this.adminOffers.filter(x=>x.status==='PendingApproval').length;}
- ngOnInit(){if(this.isAdmin||this.isPartner){this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:()=>{}});if(this.token)this.loadWorkspace();return;}if(!this.apiUrl){this.loading=false;return;}this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:()=>{}});this.http.get<Offer[]>(this.url('/api/v1/offers')).subscribe({next:x=>{this.offers=x;this.loading=false;},error:()=>this.loading=false});}
+ ngOnInit(){this.carouselTimer=setInterval(()=>this.nextSlide(),5000);if(this.isAdmin||this.isPartner){this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:()=>{}});if(this.token)this.loadWorkspace();return;}if(!this.apiUrl){this.loading=false;return;}this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:()=>{}});this.http.get<Offer[]>(this.url('/api/v1/offers')).subscribe({next:x=>{this.offers=x;this.loading=false;},error:()=>this.loading=false});}
+ ngOnDestroy(){if(this.carouselTimer)clearInterval(this.carouselTimer);}
+ nextSlide(){this.activeSlide=(this.activeSlide+1)%this.heroSlides.length;}
+ previousSlide(){this.activeSlide=(this.activeSlide+this.heroSlides.length-1)%this.heroSlides.length;}
  icon(v:string){return ({utensils:'🍽️',sparkles:'✨','shopping-bag':'🛍️',ticket:'🎟️'} as Record<string,string>)[v]||'✦';}
  connectAdmin(){this.loadWorkspace();}
  connectPartner(){this.loadWorkspace();}
