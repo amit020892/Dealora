@@ -201,8 +201,6 @@ static async Task EnsureSqliteVendorOnboardingSchemaAsync(DealoraDbContext db)
             if (!hasDetailsJson)
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE Offers ADD COLUMN DetailsJson TEXT NOT NULL DEFAULT '{}'");
         }
-        /*
-        }
         await db.Database.ExecuteSqlRawAsync("""
             CREATE TABLE IF NOT EXISTS VendorInvitations (
                 Id TEXT NOT NULL PRIMARY KEY, Email TEXT NOT NULL, TokenHash TEXT NOT NULL,
