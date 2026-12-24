@@ -1,25 +1,18 @@
-# ADR-0001: Initial database selection
+# ADR-0001: Database choice for the demo
 
-- Status: Accepted for initial implementation
+- Status: Accepted for demo and local development
 - Date: 2026-12-24
 
-## Context
-Dealora manages vendors, offers, orders, payment attempts, vouchers, redemptions, commissions and settlements. These entities have relationships, consistency requirements and transactional workflows.
-
-## Options
-| Criterion | SQL Server | PostgreSQL | Cosmos DB |
-|---|---|---|---|
-| Relational constraints and joins | Excellent | Excellent | Document model; denormalization required |
-| Multi-record transactions | Strong | Strong | Transaction scope constrained by logical partition |
-| .NET / EF Core | Mature provider | Mature provider | Separate document-oriented model |
-| Operational profile | Strong Microsoft ecosystem fit | Open-source, portable | Globally distributed document workloads |
-| Initial marketplace fit | Excellent | Excellent | Weak as sole transactional store |
-
 ## Decision
-Start with SQL Server as system of record, matching the selected .NET stack and providing mature EF Core migrations, constraints and transactions. Keep provider-specific persistence in Infrastructure. PostgreSQL remains a valid alternative if hosting cost, portability or operations favor it. EF Core migrations are provider-specific; PostgreSQL requires its own generated and tested migration set. Do not adopt Cosmos DB as primary storage now; revisit only for a proven document-oriented workload.
 
-## Consequences
-- Initial provider: Microsoft.EntityFrameworkCore.SqlServer.
-- Schema changes are versioned with EF Core migrations.
-- Production secrets are supplied through environment/secret stores.
-- Revisit this ADR before production deployment when hosting, licensing and operational constraints are known.
+Use SQLite as Dealora's default database for the demo and local development. It is file-based, requires no database server or account, and is supported by EF Core. The default database file is `dealora.db` in the API working directory.
+
+Keep SQL Server as the planned production relational option. PostgreSQL is also a valid future option. Both are supported conceptually by EF Core, but each provider needs its own tested migrations and deployment configuration. Do not mix provider-generated migration sets.
+
+## Important implementation note
+
+The current SQL Server migration files are retained for the SQL Server path. SQLite currently uses EF Core `EnsureCreated` on startup, which creates a fresh demo database from the current model. `EnsureCreated` is suitable for a disposable demo database, not a long-lived production schema-evolution strategy. Before production, choose one provider and introduce a provider-specific migration baseline.
+
+## Revisit when
+
+A hosted production environment, operational owner, backup policy and expected transaction volume are known.
