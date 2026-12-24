@@ -14,3 +14,19 @@
 .details-toggle span{font-size:16px}.deal-details{margin-top:12px;padding:15px;background:#fffaf5;border:1px solid #f1e7dc;border-radius:9px}
 .deal-details>div{padding:9px 0;border-bottom:1px solid #f0e7df}.deal-details>div:last-child{border-bottom:0}
 .deal-details b{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#ad6345}.deal-details p{white-space:pre-line;font-size:11px;line-height:1.65;color:#655b52;margin:5px 0}.deal-details h4{font:700 15px 'DM Sans';margin:0 0 8px;color:#312820}.deal-details a{font-size:11px;color:#c45e39}
+
+/* Dedicated customer offer detail page */
+.detail-page{background:#fffdf9;min-height:75vh;padding:26px max(5%,calc((100% - 1240px)/2)) 80px}
+.detail-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;color:#9a8c80;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.back-link{border:0;background:transparent;color:#a95b3b;font:700 13px 'DM Sans';cursor:pointer;padding:8px 0}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:34px;align-items:start}
+.detail-content{min-width:0}.detail-cover{height:390px;border-radius:18px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.detail-heading{padding:25px 0 18px}.detail-heading small{color:#d16b45;font-weight:800}.detail-heading h1{font:700 clamp(30px,4vw,44px)/1.12 'Playfair Display';margin:10px 0;color:#302720}.detail-heading p,.detail-section p{color:#766b61;line-height:1.8;font-size:14px;white-space:pre-line}
+.detail-section{padding:22px 0;border-top:1px solid #eee6de}.detail-section h2{font:700 21px 'Playfair Display';margin:0 0 10px;color:#342b24}.detail-section a{color:#c45e39;font-size:13px;font-weight:700;text-decoration:none}
+.detail-two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.detail-purchase{position:sticky;top:24px;background:#fff;border:1px solid #eee4da;border-radius:16px;padding:24px;box-shadow:0 14px 38px #533d1a0a}
+.detail-price{display:flex;align-items:baseline;gap:12px;margin-top:14px}.detail-price strong{font-size:34px;color:#2f2822}.detail-price del{color:#a79b90}.saving{color:#32835b;font-size:13px;font-weight:800;margin:6px 0 20px}
+.purchase-divider{height:1px;background:#eee6de;margin:18px 0}.merchant-name{font-weight:800;margin:0 0 4px}.purchase-note{margin:22px 0;padding:13px;background:#fff6ed;border-radius:9px;color:#8a6651;font-size:12px;line-height:1.6}
+.detail-back-button{width:100%;border:0;border-radius:8px;padding:13px;background:#e96b43;color:#fff;font:700 13px 'DM Sans';cursor:pointer}
+@media(max-width:850px){.detail-layout{grid-template-columns:1fr}.detail-purchase{position:static;grid-row:1}.detail-cover{height:320px}}
+@media(max-width:560px){.detail-page{padding:20px 5% 55px}.detail-cover{height:235px}.detail-two-col{grid-template-columns:1fr;gap:0}.detail-toolbar{align-items:flex-start;gap:12px;flex-direction:column}}
