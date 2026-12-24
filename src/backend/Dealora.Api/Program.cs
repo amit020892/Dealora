@@ -137,7 +137,7 @@ app.MapGet("/api/v1/offers", async (DealoraDbContext db, string? category, strin
         {
             x.Id, x.Title, x.Description, x.MerchantName, CategoryName = x.Category.Name,
             CategorySlug = x.Category.Slug, x.Price, x.OriginalPrice, x.DiscountPercent,
-            x.ImageUrl, x.IsFeatured, x.EndsAt
+            x.ImageUrl, x.IsFeatured, x.EndsAt, Details = System.Text.Json.JsonSerializer.Deserialize<OfferDetails>(x.DetailsJson)
         }).ToList());
 });
 app.MapGet("/api/v1/admin/overview", (DealoraDbContext db) => Results.Ok(new { message = "Admin access granted.", agents = db.Agents.Count(), vendors = db.Vendors.Count(), offers = db.Offers.Count() }))
@@ -189,6 +189,19 @@ static async Task EnsureSqliteVendorOnboardingSchemaAsync(DealoraDbContext db)
             await secondReader.CloseAsync();
             if (!hasNotificationFlag)
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE Vendors ADD COLUMN ApprovalNotificationPending INTEGER NOT NULL DEFAULT 0");
+        }
+        await using (var offerCommand = db.Database.GetDbConnection().CreateCommand())
+        {
+            offerCommand.CommandText = "PRAGMA table_info('Offers')";
+            await using var offerReader = await offerCommand.ExecuteReaderAsync();
+            var hasDetailsJson = false;
+            while (await offerReader.ReadAsync())
+                if (offerReader.GetString(1).Equals("DetailsJson", StringComparison.OrdinalIgnoreCase)) hasDetailsJson = true;
+            await offerReader.CloseAsync();
+            if (!hasDetailsJson)
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE Offers ADD COLUMN DetailsJson TEXT NOT NULL DEFAULT '{}'");
+        }
+        /*
         }
         await db.Database.ExecuteSqlRawAsync("""
             CREATE TABLE IF NOT EXISTS VendorInvitations (
