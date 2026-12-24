@@ -1,36 +1,75 @@
 # Separate portal hosting
 
-Dealora's customer, admin and vendor frontends are separate Angular build targets. Host each output as its own static site and use one shared API.
+Dealora is organized as three independent Angular workspaces. Each application has its own folder, `package.json`, `angular.json`, TypeScript configuration, source tree, dependencies and build output. The applications share the backend API, not a frontend workspace.
 
-| Site | Build command | Publish directory | Suggested hostname |
-|---|---|---|---|
-| Customer | `npm run build:customer` | `dist/dealora-customer` | `www.dealora.com` |
-| Admin | `npm run build:admin` | `dist/dealora-admin` | `admin.dealora.com` |
-| Vendor | `npm run build:partner` | `dist/dealora-partner` | `partner.dealora.com` |
+| Application folder | Local URL | Install / run | Build output | Suggested hostname |
+|---|---|---|---|---|
+| `src/web/dealora-customer` | `http://localhost:4200` | `npm install && npm start` | `dist/dealora-customer` | `www.dealora.com` |
+| `src/web/dealora-admin` | `http://localhost:4300` | `npm install && npm start` | `dist/dealora-admin` | `admin.dealora.com` |
+| `src/web/dealora-partner` | `http://localhost:4400` | `npm install && npm start` | `dist/dealora-partner` | `partner.dealora.com` |
 
-All builds run from `src/web/dealora-customer`. For Netlify, create three separate sites connected to the same repository and select the matching configuration file:
+## Repository structure
+
+```text
+src/
+  backend/
+    Dealora.Api/
+  web/
+    dealora-customer/
+      angular.json
+      package.json
+      src/
+    dealora-admin/
+      angular.json
+      package.json
+      src/
+        main.ts
+        index.html
+        styles.css
+        assets/config.js
+    dealora-partner/
+      angular.json
+      package.json
+      src/
+        main.ts
+        index.html
+        styles.css
+        assets/config.js
+```
+
+Run the applications independently from their respective folders. The root launch scripts set the shared API URL and start the correct workspace:
+
+- `scripts/run-web.ps1` / `.bat`
+- `scripts/run-admin.ps1` / `.bat`
+- `scripts/run-partner.ps1` / `.bat`
+
+Run `scripts/setup.ps1` or `scripts/setup.bat` to install prerequisites and npm dependencies for all three workspaces.
+
+## Hosting
+
+Create three independent hosting sites connected to the same repository and select the matching Netlify configuration:
 
 - Customer: `netlify.toml`
 - Admin: `netlify.admin.toml`
 - Vendor: `netlify.partner.toml`
 
-Set `DEALORA_API_URL` in each site's build environment to the shared API base URL (for example, `https://api.dealora.com`). The build configuration writes this value into `src/assets/config.js`; do not put credentials or secrets in this file. The API must be deployed over HTTPS.
+Each Netlify config builds from that portal's own folder. Set `DEALORA_API_URL` separately in each site's build environment to the shared API base URL (for example, `https://api.dealora.com`). No Netlify deployment is triggered by builds, pull requests or merges; deployment remains manual-only.
 
 ## API CORS
 
-Configure the API's `Cors:AllowedOrigins` with the exact three production origins, e.g.:
+Configure the API `Cors:AllowedOrigins` with the exact production origins:
 
 - `https://www.dealora.com`
 - `https://admin.dealora.com`
 - `https://partner.dealora.com`
 
-Do not use wildcard origins with bearer-token requests. Local defaults allow ports 4200, 4300 and 4400.
+Do not use wildcard origins with bearer-token requests. Local API defaults allow ports 4200, 4300 and 4400.
 
 ## Authentication boundary
 
-- Admin UI is a separate static application, but the security boundary is the API. Every administrative API endpoint must continue to require the Admin role.
+- Admin UI is independently built and hosted, but the security boundary is the API. Every administrative endpoint requires the Admin role.
 - Vendor endpoints require the Vendor role and scope records using the signed `vendor_id` claim. Never trust a vendor ID supplied by the browser to determine ownership.
 - Customer public endpoints expose only active, published offers.
 - The Development-only demo login route must not be enabled in production. Use a trusted identity provider and HTTPS.
 
-A separate URL improves deployment and navigation separation; it does not replace server-side authorization.
+A separate folder and URL improve code ownership and deployment separation; they do not replace server-side authorization.
