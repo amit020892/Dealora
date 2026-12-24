@@ -13,7 +13,7 @@ Dealora is a multi-vendor offers marketplace with three separately hosted web ap
 | Vendor portal | Submit offers and track approval status for the signed-in vendor | `partner.dealora.com` |
 | Shared API | Data, authentication and role-protected business operations | `api.dealora.com` |
 
-These are proposed domain patterns. The repository does not claim that these domains are deployed. The applications are separate Angular build targets and can be deployed to independent hosting sites/domains.
+These are proposed domain patterns. The repository does not claim that these domains are deployed. Each portal is a separate Angular workspace in its own folder (`src/web/dealora-customer`, `src/web/dealora-admin`, `src/web/dealora-partner`) with its own `package.json`, `angular.json`, TypeScript config, source tree, dependencies and build output. They share only the backend API.
 
 ## Local development (Windows)
 
@@ -26,7 +26,7 @@ Open separate terminals:
 3. `scripts/run-admin.ps1` — admin portal at `http://localhost:4300`.
 4. `scripts/run-partner.ps1` — vendor portal at `http://localhost:4400`.
 
-Each command has a matching `.bat` launcher. The API uses a local SQLite database at `src/backend/Dealora.Api/dealora.db`; no SQL Server or PostgreSQL installation is needed.
+Each command has a matching `.bat` launcher. Each portal is maintained and installed independently in its own folder. The API uses a local SQLite database at `src/backend/Dealora.Api/dealora.db`; no SQL Server or PostgreSQL installation is needed.
 
 ## Admin and vendor capabilities
 
@@ -42,14 +42,13 @@ Admin operations require a bearer token from the configured trusted identity pro
 
 ## Build artifacts
 
-From `src/web/dealora-customer`:
+Build each application from its own folder:
 
-- `npm run build:customer` → `dist/dealora-customer`
-- `npm run build:admin` → `dist/dealora-admin`
-- `npm run build:partner` → `dist/dealora-partner`
-- `npm run build:all` → builds all three applications
+- `cd src/web/dealora-customer && npm install && npm run build` → `dist/dealora-customer`
+- `cd src/web/dealora-admin && npm install && npm run build` → `dist/dealora-admin`
+- `cd src/web/dealora-partner && npm install && npm run build` → `dist/dealora-partner`
 
-GitHub Actions builds all three independent artifacts. Netlify deployment is manual-only: builds, pull requests and merges never deploy to Netlify. Netlify configuration files are provided: `netlify.toml` (customer), `netlify.admin.toml` and `netlify.partner.toml`. Create a separate hosting site for each portal, set `DEALORA_API_URL` to the deployed HTTPS API base URL, and use the matching config file when linking/deploying each site.
+`scripts/build-i18n.ps1 -Sync` (or `scripts/build-i18n.bat`) validates/synchronizes customer translations and builds all three independent workspaces. GitHub Actions builds and publishes three independent artifacts. Netlify deployment is manual-only: builds, pull requests and merges never deploy to Netlify. Netlify configuration files are provided: `netlify.toml` (customer), `netlify.admin.toml` and `netlify.partner.toml`. Create a separate hosting site for each portal, set `DEALORA_API_URL` to the deployed HTTPS API base URL, and use the matching config file when linking/deploying each site.
 
 ## Scope
 
