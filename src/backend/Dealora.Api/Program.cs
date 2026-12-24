@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Dealora.Api.Data;
 using Dealora.Api.Endpoints;
+using Dealora.Api.Models;
 using Dealora.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
