@@ -1,7 +1,7 @@
 [build]
   base = "src/web/dealora-customer"
   command = "npm install && npm run build"
-  publish = "dist/dealora-customer/browser"
+  publish = "dist/dealora-customer"
 
 [[redirects]]
   from = "/*"

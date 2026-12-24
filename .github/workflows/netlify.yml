@@ -23,8 +23,12 @@ jobs:
         env:
           DEALORA_API_URL: ${{ secrets.DEALORA_API_URL }}
         run: |
+          if [ -z "$DEALORA_API_URL" ]; then
+            echo "Configure the DEALORA_API_URL repository secret with the deployed HTTPS API base URL."
+            exit 1
+          fi
           mkdir -p src/assets
-          printf 'globalThis.DEALORA_API_URL = "%s";\n' "$DEALORA_API_URL" > src/assets/config.js
+          printf 'globalThis.DEALORA_API_URL = "%s";\\n' "$DEALORA_API_URL" > src/assets/config.js
       - run: npm install
         working-directory: src/web/dealora-customer
       - run: npm run build
@@ -38,4 +42,4 @@ jobs:
             echo "Configure NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID repository secrets."
             exit 1
           fi
-          npx --yes netlify-cli deploy --prod --dir=src/web/dealora-customer/dist/dealora-customer/browser --site="$NETLIFY_SITE_ID"
+          npx --yes netlify-cli deploy --prod --dir=src/web/dealora-customer/dist/dealora-customer --site="$NETLIFY_SITE_ID"
