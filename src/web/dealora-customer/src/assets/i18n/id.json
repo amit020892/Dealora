@@ -39,5 +39,7 @@
   "category.travel": "Perjalanan & Penginapan",
   "category.fitness": "Kebugaran",
   "category.home": "Rumah & Gaya Hidup",
-  "category.learning": "Pembelajaran"
+  "category.learning": "Pembelajaran",
+  "currency.updated": "Diperbarui",
+  "currency.ratesBy": "Kurs oleh ExchangeRate-API"
 }
