@@ -63,7 +63,6 @@ public static class VendorOnboardingEndpoints
 
         admin.MapGet("/applications", async (DealoraDbContext db) => Results.Ok(await db.VendorApplications
             .AsNoTracking().Where(x => x.Status == "AwaitingAdminApproval" || x.Status == "ValidationFailed")
-            .OrderByDescending(x => x.CreatedAt)
             .Select(x => new { x.Id, x.BusinessName, x.ContactName, x.Email, x.Phone, x.City, x.Status, x.ValidationNotes, x.CreatedAt, x.ValidatedAt })
             .ToListAsync()));
 
@@ -98,8 +97,8 @@ public static class VendorOnboardingEndpoints
         admin.MapPost("/reject", async (RejectVendorRequest request, DealoraDbContext db) =>
         {
             var tokenHash = VendorApplicationProcessor.HashToken(request.ApprovalToken ?? "");
-            var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.ApprovalTokenHash == tokenHash && x.Status == "AwaitingAdminApproval" && x.ApprovalTokenExpiresAt > DateTimeOffset.UtcNow);
-            if (application is null) return Results.NotFound(new { message = "Approval link is invalid, expired or already used." });
+            var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.ApprovalTokenHash == tokenHash && x.Status == "AwaitingAdminApproval");
+            if (application is null || application.ApprovalTokenExpiresAt is null || application.ApprovalTokenExpiresAt <= DateTimeOffset.UtcNow) return Results.NotFound(new { message = "Approval link is invalid, expired or already used." });
             application.Status = "Rejected";
             application.ReviewedAt = DateTimeOffset.UtcNow;
             application.ApprovalTokenHash = "";
@@ -129,8 +128,8 @@ public static class VendorOnboardingEndpoints
                 return Results.ValidationProblem(new Dictionary<string,string[]> { ["registration"] = ["A valid invitation and a password of at least 12 characters are required."] });
             var email = (request.Email ?? "").Trim().ToLowerInvariant();
             var hash = VendorApplicationProcessor.HashToken(request.InvitationToken);
-            var invitation = await db.VendorInvitations.SingleOrDefaultAsync(x => x.TokenHash == hash && x.Email == email && x.ConsumedAt == null && x.ExpiresAt > DateTimeOffset.UtcNow);
-            if (invitation is null) return Results.BadRequest(new { message = "This invitation is invalid, expired, already used, or does not match the invited email." });
+            var invitation = await db.VendorInvitations.SingleOrDefaultAsync(x => x.TokenHash == hash && x.Email == email && x.ConsumedAt == null);
+            if (invitation is null || invitation.ExpiresAt <= DateTimeOffset.UtcNow) return Results.BadRequest(new { message = "This invitation is invalid, expired, already used, or does not match the invited email." });
             if (await db.Vendors.AnyAsync(x => x.Email == email) || await db.VendorApplications.AnyAsync(x => x.Email == email && x.Status != "Rejected"))
                 return Results.Conflict(new { message = "An account or registration already exists for this email." });
             if (string.IsNullOrWhiteSpace(request.BusinessName) || string.IsNullOrWhiteSpace(request.ContactName) || string.IsNullOrWhiteSpace(request.Phone) || string.IsNullOrWhiteSpace(request.City))
