@@ -28,7 +28,7 @@ jobs:
             exit 1
           fi
           mkdir -p src/assets
-          printf '%s\\n' "globalThis.DEALORA_API_URL = \"$DEALORA_API_URL\";" > src/assets/config.js
+          echo "globalThis.DEALORA_API_URL = \"$DEALORA_API_URL\";" > src/assets/config.js
       - run: npm install
         working-directory: src/web/dealora-customer
       - run: npm run build
