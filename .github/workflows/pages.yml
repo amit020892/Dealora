@@ -27,7 +27,7 @@ jobs:
           echo 'globalThis.DEALORA_API_URL = "";' > src/assets/config.js
       - run: npm install
         working-directory: src/web/dealora-customer
-      - run: npm run build:customer -- --configuration production --base-href /Dealora/
+      - run: npm run build -- --configuration production --base-href /Dealora/
         working-directory: src/web/dealora-customer
       - name: Select Angular output directory
         id: output
