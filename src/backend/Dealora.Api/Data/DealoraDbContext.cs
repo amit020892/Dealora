@@ -42,3 +42,35 @@ public static class DealoraSeed
   await db.SaveChangesAsync();
  }
 }
+
+
+public static class DealoraExpandedCatalogSeed
+{
+ public static async Task EnsureAsync(DealoraDbContext db)
+ {
+  var categories = new[]
+  {
+   new Category{Name="Travel & Stays",Slug="travel-stays",Description="Little getaways and lovely stays",Icon="plane",DisplayOrder=5},
+   new Category{Name="Fitness",Slug="fitness",Description="Move more and feel great",Icon="heart",DisplayOrder=6},
+   new Category{Name="Home & Living",Slug="home-living",Description="Refresh your favourite spaces",Icon="home",DisplayOrder=7},
+   new Category{Name="Learning",Slug="learning",Description="Pick up a new skill or hobby",Icon="book",DisplayOrder=8}
+  };
+  foreach(var category in categories)
+   if(!await db.Categories.AnyAsync(x=>x.Slug==category.Slug)) db.Categories.Add(category);
+  await db.SaveChangesAsync();
+  var start=DateTimeOffset.UtcNow.AddDays(-1);var end=DateTimeOffset.UtcNow.AddDays(45);
+  async Task AddOffer(string title,string description,string merchant,string slug,decimal price,decimal original,string image,string details)
+  {
+   if(await db.Offers.AnyAsync(x=>x.Title==title))return;
+   var category=await db.Categories.SingleAsync(x=>x.Slug==slug);
+   db.Offers.Add(new Offer{Title=title,Description=description,MerchantName=merchant,CategoryId=category.Id,Category=category,Price=price,OriginalPrice=original,DiscountPercent=(int)Math.Round((original-price)/original*100),ImageUrl=image,IsFeatured=false,StartsAt=start,EndsAt=end,Status="Published",IsPublished=true,DetailsJson=details});
+  }
+  var terms=new OfferDetails{Highlights="A handpicked Dealora experience at a special price.",AboutDeal="Enjoy this limited-time local offer, curated for a little more joy and a little less spend.",WhatsIncluded="One offer voucher per quantity purchased. Merchant assistance during redemption.",WhatsExcluded="Transport, add-ons, taxes not explicitly listed and personal expenses.",FinePrint="Valid for one-time use. Cannot be combined with other promotions. Subject to availability. Show the voucher before placing your order with the merchant.",RedemptionInstructions="Show your Dealora voucher code at the merchant counter before billing. For appointments, call ahead and mention Dealora. The merchant will validate the code before providing the service.",RedemptionType="In-store voucher",BookingRequired="Recommended",BookingPhone="+91 98765 43210",ValidDays="Monday to Sunday, subject to availability",ValidHours="10:00 AM – 9:00 PM",VoucherValidity="Valid for 60 days from purchase",CancellationPolicy="Cancellation is allowed before voucher redemption, subject to merchant confirmation.",RefundPolicy="Demo policy: contact Dealora support for eligible unused vouchers.",PurchaseLimit="Up to 4 vouchers per customer.",AdvanceNotice="Book at least 24 hours in advance where booking is required.",LocationName="Participating merchant location",Address="Patna, Bihar, India",Pincode="800001",OptionTiers="Standard voucher – one person / one redemption.",ShippingDetails="Digital voucher; no physical shipment."};
+  var details=JsonSerializer.Serialize(terms);
+  await AddOffer("A cosy boutique stay","A refreshing one-night escape with breakfast for two.","The Fern Retreat","travel-stays",2499,4200,"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=900",details);
+  await AddOffer("Find your fitness rhythm","A week of guided workouts and studio access.","Pulse Fitness","fitness",399,799,"https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900",details);
+  await AddOffer("Refresh your living space","A curated home décor discovery voucher.","Casa Living","home-living",699,1000,"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900",details);
+  await AddOffer("Create something beautiful","Join a beginner-friendly pottery workshop.","Clay & Co.","learning",549,900,"https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=900",details);
+  await db.SaveChangesAsync();
+ }
+}
