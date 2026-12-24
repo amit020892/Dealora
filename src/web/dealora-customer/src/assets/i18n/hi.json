@@ -39,5 +39,7 @@
   "category.travel": "यात्रा और ठहराव",
   "category.fitness": "फिटनेस",
   "category.home": "घर और जीवनशैली",
-  "category.learning": "सीखना"
+  "category.learning": "सीखना",
+  "currency.updated": "अपडेट",
+  "currency.ratesBy": "दरें: ExchangeRate-API"
 }
