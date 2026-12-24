@@ -33,7 +33,7 @@ public sealed class SmtpDealoraEmailSender(IConfiguration configuration) : IDeal
     }
 }
 
-public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory, IDealoraEmailSender email, IConfiguration configuration, ILogger<VendorApplicationProcessor> logger) : BackgroundService
+public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory, IConfiguration configuration, ILogger<VendorApplicationProcessor> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -49,6 +49,7 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
     {
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<DealoraDbContext>();
+        var email = scope.ServiceProvider.GetRequiredService<IDealoraEmailSender>();
         var items = await db.VendorApplications
             .Where(x => x.Status == "PendingValidation" || x.Status == "ValidatedAwaitingNotification")
             .OrderBy(x => x.CreatedAt).Take(20).ToListAsync(ct);
@@ -77,16 +78,18 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
                 item.Status = "ValidatedAwaitingNotification";
                 item.ValidationNotes = "Automated checks passed: required fields, email format, phone length, city and duplicate-account checks.";
                 item.ApprovalTokenHash = HashToken(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
+                item.ApprovalTokenExpiresAt = DateTimeOffset.UtcNow.AddHours(48);
                 item.ValidatedAt = DateTimeOffset.UtcNow;
                 await db.SaveChangesAsync(ct);
             }
 
             try
             {
-                // The raw approval token is generated once and stored encrypted only as a hash in the database.
+                // Store only a one-way hash of the approval token in the database.
                 // For retry-safe delivery, a fresh token is created immediately before each notification attempt.
                 var rawToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
                 item.ApprovalTokenHash = HashToken(rawToken);
+                item.ApprovalTokenExpiresAt = DateTimeOffset.UtcNow.AddHours(48);
                 await db.SaveChangesAsync(ct);
                 var adminUrl = configuration["PortalUrls:Admin"] ?? "http://localhost:4300";
                 var link = $"{adminUrl.TrimEnd('/')}/?approvalToken={Uri.EscapeDataString(rawToken)}";
