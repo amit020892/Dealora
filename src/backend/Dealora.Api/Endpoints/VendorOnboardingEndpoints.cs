@@ -123,8 +123,7 @@ public static class VendorOnboardingEndpoints
                 return Results.Conflict(new { message = "An account or registration already exists for this email." });
             if (string.IsNullOrWhiteSpace(request.BusinessName) || string.IsNullOrWhiteSpace(request.ContactName) || string.IsNullOrWhiteSpace(request.Phone) || string.IsNullOrWhiteSpace(request.City))
                 return Results.ValidationProblem(new Dictionary<string,string[]> { ["details"] = ["Business name, contact name, phone and city are required."] });
-            var salt = RandomNumberGenerator.GetBytes(16);
-            var passwordHash = Convert.ToBase64String(salt) + "." + Convert.ToBase64String(Rfc2898DeriveBytes.Pbkdf2(request.Password, salt, 210000, HashAlgorithmName.SHA256, 32));
+            var passwordHash = HashPassword(request.Password!);
             var application = new VendorApplication { BusinessName = request.BusinessName.Trim(), ContactName = request.ContactName.Trim(), Email = email, Phone = request.Phone.Trim(), City = request.City.Trim(), PasswordHash = passwordHash };
             invitation.ConsumedAt = DateTimeOffset.UtcNow;
             db.VendorApplications.Add(application);
@@ -135,7 +134,7 @@ public static class VendorOnboardingEndpoints
     }
 }
 
-public sealed record InviteVendorRequest(string? Email);\npublic sealed record VendorLoginRequest(string? Email, string? Password);
+public sealed record InviteVendorRequest(string? Email);public sealed record VendorLoginRequest(string? Email, string? Password);
 public sealed record RegisterVendorRequest(string? InvitationToken, string? BusinessName, string? ContactName, string? Email, string? Phone, string? City, string? Password);
 public sealed record ApproveVendorRequest(string? ApprovalToken);
 public sealed record RejectVendorRequest(string? ApprovalToken);
