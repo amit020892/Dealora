@@ -35,15 +35,15 @@ Admin is a standalone Angular application, not a route inside the customer marke
 
 ## Vendor workflow
 
-The Vendor portal is also a separate Angular application. It requires a token with the `Vendor` role and a `vendor_id` claim matching the vendor record. Approved vendors can submit offers; new submissions are marked `PendingApproval` and are not visible to customers until an administrator approves them.
+The Vendor portal is also a separate Angular application. Vendors can only register from an admin-issued invitation. Registration is validated asynchronously, then emailed to an administrator for manual approval. The vendor sees an awaiting-approval confirmation immediately after submission. Once approved, the vendor receives an email, can sign in with the password created during registration, and can submit offers. The API issues a short-lived Vendor JWT and scopes every request to its `vendor_id` claim. New offers are marked `PendingApproval` and are not visible to customers until an administrator approves them. See [Vendor onboarding](vendor-onboarding.md) for validation rules and SMTP configuration.
 
 ## Customer workflow
 
-The public marketplace displays categories and active published offers. The GitHub Pages preview is the customer application only; no admin or vendor UI is bundled into its navigation.
+The public marketplace displays categories and active published offers. Its hero section includes a three-slide carousel that advances automatically every five seconds, with previous/next controls. The GitHub Pages preview is the customer application only; no admin or vendor UI is bundled into its navigation.
 
 ## API and authentication configuration
 
-Local launchers set the API base URL to `http://localhost:5000`. For production hosting, set the `DEALORA_API_URL` environment variable for each static site build and configure the API CORS allow-list for all three exact HTTPS origins. The API's Development-only demo login endpoint is not available in Production. Provision Admin and Vendor identities through a trusted identity provider; do not publish demo passwords or signing secrets.
+Local launchers set the API base URL to `http://localhost:5000`. For production hosting, set the `DEALORA_API_URL` environment variable for each static site build and configure the API CORS allow-list for all three exact HTTPS origins. Configure SMTP, admin/partner portal URLs and a dedicated `Authentication:VendorSigningKey` as described in [Vendor onboarding](vendor-onboarding.md). The API's Development-only demo login endpoint is not available in Production. Provision Admin and Vendor identities through a trusted identity provider; do not publish demo passwords or signing secrets.
 
 ## Build and deployment
 
