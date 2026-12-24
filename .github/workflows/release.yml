@@ -32,7 +32,8 @@ jobs:
         run: |
           set -e
           for APP in customer admin partner; do
-            OUTPUT_DIR="src/web/dealora-customer/dist/dealora-$APP/browser"
+            OUTPUT_DIR="src/web/dealora-customer/dist/dealora-$APP"
+            if [ -d "$OUTPUT_DIR/browser" ]; then OUTPUT_DIR="$OUTPUT_DIR/browser"; fi
             test -f "$OUTPUT_DIR/index.html"
             mkdir -p "release/$APP-web"
             cp -R "$OUTPUT_DIR/." "release/$APP-web/"
