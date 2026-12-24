@@ -38,7 +38,7 @@ The Admin application is a separate build and URL. The customer marketplace does
 
 ## Authentication and security
 
-Protected operations require bearer tokens from a trusted identity provider. Admin tokens must carry the `Admin` role. Vendor tokens must carry the `Vendor` role and the matching `vendor_id` claim. No public admin registration or production token-signing secret is shipped. Local demo login is enabled only when the API runs in Development. Configure `Authentication__Authority`, `Authentication__Audience` and `Cors__AllowedOrigins__0` (plus the other origins) for a deployed API. Tokens are held in page memory and cleared on refresh.
+Admin operations require a bearer token from the configured trusted identity provider with the `Admin` role. Vendors are invited by an Admin, register with a 12+ character password, pass automated checks, and then wait for an Admin approval link. Approved vendor accounts receive a short-lived Vendor JWT with a `vendor_id` claim. No public admin registration or production signing secret is shipped. Configure SMTP, `Authentication__VendorSigningKey`, portal URLs and CORS for production. Local demo vendor sign-in is enabled only when the API runs in Development. Tokens are held in page memory and cleared on refresh.
 
 ## Build artifacts
 
@@ -55,4 +55,4 @@ GitHub Actions builds all three independent artifacts. Netlify configuration fil
 
 This is a demo foundation, not a production commerce platform. Checkout, payments, customer identity, vouchers, QR redemption, commissions, settlements and production hosting remain future work. SQLite uses `EnsureCreated` for the demo; create and test a provider-specific migration baseline before production.
 
-See [Demo guide](docs/demo.md), [Architecture](docs/architecture/overview.md), [Access control](docs/security/access-control.md) and [Deployment](docs/deployment/portals.md).
+See [Demo guide](docs/demo.md), [Vendor onboarding](docs/vendor-onboarding.md), [Architecture](docs/architecture/overview.md), [Access control](docs/security/access-control.md) and [Deployment](docs/deployment/portals.md).
