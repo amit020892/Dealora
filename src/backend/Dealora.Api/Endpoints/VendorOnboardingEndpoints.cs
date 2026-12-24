@@ -1,15 +1,38 @@
 using System.Net.Mail;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Dealora.Api.Data;
 using Dealora.Api.Models;
 using Dealora.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Dealora.Api.Endpoints;
 
 public static class VendorOnboardingEndpoints
 {
+    public static string HashPassword(string password)
+    {
+        var salt = RandomNumberGenerator.GetBytes(16);
+        return Convert.ToBase64String(salt) + "." + Convert.ToBase64String(Rfc2898DeriveBytes.Pbkdf2(password, salt, 210000, HashAlgorithmName.SHA256, 32));
+    }
+
+    private static bool VerifyPassword(string password, string stored)
+    {
+        try
+        {
+            var parts = stored.Split('.');
+            if (parts.Length != 2) return false;
+            var salt = Convert.FromBase64String(parts[0]);
+            var expected = Convert.FromBase64String(parts[1]);
+            var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, 210000, HashAlgorithmName.SHA256, 32);
+            return CryptographicOperations.FixedTimeEquals(actual, expected);
+        }
+        catch { return false; }
+    }
+
     public static IEndpointRouteBuilder MapVendorOnboardingEndpoints(this IEndpointRouteBuilder app)
     {
         var admin = app.MapGroup("/api/v1/admin/vendor-onboarding").RequireAuthorization("AdminOnly");
@@ -44,7 +67,7 @@ public static class VendorOnboardingEndpoints
             .Select(x => new { x.Id, x.BusinessName, x.ContactName, x.Email, x.Phone, x.City, x.Status, x.ValidationNotes, x.CreatedAt, x.ValidatedAt })
             .ToListAsync()));
 
-        admin.MapPost("/approve", async (ApproveVendorRequest request, DealoraDbContext db) =>
+        admin.MapPost("/approve", async (ApproveVendorRequest request, DealoraDbContext db, IDealoraEmailSender email, IConfiguration config) =>
         {
             var tokenHash = VendorApplicationProcessor.HashToken(request.ApprovalToken ?? "");
             var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.ApprovalTokenHash == tokenHash && x.Status == "AwaitingAdminApproval");
@@ -56,7 +79,8 @@ public static class VendorOnboardingEndpoints
             application.ReviewedAt = DateTimeOffset.UtcNow;
             application.ApprovalTokenHash = "";
             await db.SaveChangesAsync();
-            return Results.Ok(new { message = "Vendor approved. The account is now eligible for vendor access.", vendorId = vendor.Id });
+            try { var partnerUrl = config["PortalUrls:Partner"] ?? "http://localhost:4400"; await email.SendAsync(vendor.Email, "Your Dealora vendor account is approved", $"<h2>Welcome to Dealora</h2><p>Your vendor account for <b>{System.Net.WebUtility.HtmlEncode(vendor.BusinessName)}</b> has been approved.</p><p>You can now sign in and create offers: <a href=\"{partnerUrl}\">{partnerUrl}</a></p>"); } catch { /* Approval is durable; email delivery can be retried operationally. */ }
+            return Results.Ok(new { message = "Vendor approved. The account is now eligible to sign in and create offers.", vendorId = vendor.Id });
         });
 
         admin.MapPost("/reject", async (RejectVendorRequest request, DealoraDbContext db) =>
@@ -69,6 +93,22 @@ public static class VendorOnboardingEndpoints
             application.ApprovalTokenHash = "";
             await db.SaveChangesAsync();
             return Results.Ok(new { message = "Vendor application rejected." });
+        });
+
+        app.MapPost("/api/v1/vendor-onboarding/login", async (VendorLoginRequest request, DealoraDbContext db, IConfiguration config, IWebHostEnvironment environment) =>
+        {
+            var email = (request.Email ?? "").Trim().ToLowerInvariant();
+            var vendor = await db.Vendors.SingleOrDefaultAsync(x => x.Email == email && x.Status == "Approved");
+            if (vendor is null || !VerifyPassword(request.Password ?? "", vendor.PasswordHash)) return Results.Unauthorized();
+            var signingKey = config["Authentication:VendorSigningKey"];
+            if (string.IsNullOrWhiteSpace(signingKey) && environment.IsDevelopment()) signingKey = config["Authentication:DemoSigningKey"];
+            if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32) return Results.Problem("Vendor token signing is not configured.", statusCode: 503);
+            var claims = new[] { new Claim(JwtRegisteredClaimNames.Sub, vendor.Email), new Claim(ClaimTypes.Name, vendor.Email), new Claim(ClaimTypes.Role, "Vendor"), new Claim("vendor_id", vendor.Id.ToString()) };
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
+            var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var expires = DateTime.UtcNow.AddHours(2);
+            var token = new JwtSecurityToken("Dealora.Vendor", "Dealora.VendorPortal", claims, expires: expires, signingCredentials: credentials);
+            return Results.Ok(new { accessToken = new JwtSecurityTokenHandler().WriteToken(token), expiresAt = expires, role = "Vendor" });
         });
 
         app.MapPost("/api/v1/vendor-onboarding/register", async (RegisterVendorRequest request, DealoraDbContext db) =>
@@ -95,7 +135,7 @@ public static class VendorOnboardingEndpoints
     }
 }
 
-public sealed record InviteVendorRequest(string? Email);
+public sealed record InviteVendorRequest(string? Email);\npublic sealed record VendorLoginRequest(string? Email, string? Password);
 public sealed record RegisterVendorRequest(string? InvitationToken, string? BusinessName, string? ContactName, string? Email, string? Phone, string? City, string? Password);
 public sealed record ApproveVendorRequest(string? ApprovalToken);
 public sealed record RejectVendorRequest(string? ApprovalToken);
