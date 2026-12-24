@@ -24,7 +24,7 @@ public static class VendorOnboardingEndpoints
             db.VendorInvitations.Add(invite);
             await db.SaveChangesAsync();
             var portal = config["PortalUrls:Partner"] ?? "http://localhost:4400";
-            var link = $"{portal.TrimEnd('/')}/?invite={Uri.EscapeDataString(rawToken)}";
+            var link = $"{portal.TrimEnd('/')}/?invite={Uri.EscapeDataString(rawToken)}&email={Uri.EscapeDataString(address)}";
             try
             {
                 await email.SendAsync(address, "You're invited to join Dealora as a vendor", $"<h2>Join the Dealora partner network</h2><p>You have been invited to register your business on Dealora.</p><p><a href=\"{link}\">Complete vendor registration</a></p><p>This invitation expires in 7 days and can only be used once.</p>");
