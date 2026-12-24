@@ -106,7 +106,7 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
                 item.ApprovalTokenExpiresAt = DateTimeOffset.UtcNow.AddHours(48);
                 await db.SaveChangesAsync(ct);
                 var adminUrl = configuration["PortalUrls:Admin"] ?? "http://localhost:4300";
-                var link = $"{adminUrl.TrimEnd('/')}/?approvalToken={Uri.EscapeDataString(rawToken)}";
+                var link = $"{adminUrl.TrimEnd('/')}/?approvalToken={Uri.EscapeDataString(rawToken)}&applicationId={item.Id}";
                 var body = $"<h2>Vendor registration ready for review</h2><p><b>{WebUtility.HtmlEncode(item.BusinessName)}</b> ({WebUtility.HtmlEncode(item.Email)}) passed automated registration checks.</p><p><a href=\"{WebUtility.HtmlEncode(link)}\">Open the Admin Portal to review this application</a></p><p>Approval still requires an authenticated administrator.</p>";
                 var adminTo = configuration["Email:AdminReviewTo"];
                 if (string.IsNullOrWhiteSpace(adminTo)) adminTo = configuration["Email:From"];
