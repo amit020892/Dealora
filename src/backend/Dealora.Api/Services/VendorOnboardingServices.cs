@@ -52,7 +52,7 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
         var email = scope.ServiceProvider.GetRequiredService<IDealoraEmailSender>();
         var items = await db.VendorApplications
             .Where(x => x.Status == "PendingValidation" || x.Status == "ValidatedAwaitingNotification")
-            .OrderBy(x => x.CreatedAt).Take(20).ToListAsync(ct);
+            .Take(20).ToListAsync(ct);
         var approvedVendors = await db.Vendors.Where(x => x.ApprovalNotificationPending).Take(20).ToListAsync(ct);
         foreach (var vendor in approvedVendors)
         {
