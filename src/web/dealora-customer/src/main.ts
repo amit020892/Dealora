@@ -73,7 +73,8 @@ class AppComponent implements OnInit, OnDestroy {
  get pendingCount(){return this.adminOffers.filter(x=>x.status==='PendingApproval').length;}
  ngOnInit(){this.carouselTimer=setInterval(()=>this.nextSlide(),5000);if(this.isAdmin||this.isPartner){this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:()=>{}});if(this.token)this.loadWorkspace();return;}if(!this.apiUrl){this.loading=false;return;}this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:()=>{}});this.http.get<Offer[]>(this.url('/api/v1/offers')).subscribe({next:x=>{this.offers=x;this.loading=false;},error:()=>this.loading=false});}
  ngOnDestroy(){if(this.carouselTimer)clearInterval(this.carouselTimer);}
- toggleOfferDetails(id:string){this.expandedOfferId=this.expandedOfferId===id?null:id;}\n nextSlide(){this.activeSlide=(this.activeSlide+1)%this.heroSlides.length;}
+ toggleOfferDetails(id:string){this.expandedOfferId=this.expandedOfferId===id?null:id;}
+ nextSlide(){this.activeSlide=(this.activeSlide+1)%this.heroSlides.length;}
  previousSlide(){this.activeSlide=(this.activeSlide+this.heroSlides.length-1)%this.heroSlides.length;}
  icon(v:string){return ({utensils:'🍽️',sparkles:'✨','shopping-bag':'🛍️',ticket:'🎟️'} as Record<string,string>)[v]||'✦';}
  connectAdmin(){this.loadWorkspace();}
