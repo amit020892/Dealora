@@ -81,8 +81,8 @@ public static class VendorOnboardingEndpoints
         admin.MapPost("/approve", async (ApproveVendorRequest request, DealoraDbContext db) =>
         {
             var tokenHash = VendorApplicationProcessor.HashToken(request.ApprovalToken ?? "");
-            var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.ApprovalTokenHash == tokenHash && x.Status == "AwaitingAdminApproval" && x.ApprovalTokenExpiresAt > DateTimeOffset.UtcNow && x.ApprovalTokenExpiresAt > DateTimeOffset.UtcNow);
-            if (application is null) return Results.NotFound(new { message = "Approval link is invalid, expired or already used." });
+            var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.ApprovalTokenHash == tokenHash && x.Status == "AwaitingAdminApproval");
+            if (application is null || application.ApprovalTokenExpiresAt is null || application.ApprovalTokenExpiresAt <= DateTimeOffset.UtcNow) return Results.NotFound(new { message = "Approval link is invalid, expired or already used." });
             if (await db.Vendors.AnyAsync(x => x.Email == application.Email)) return Results.Conflict(new { message = "A vendor account already exists for this email." });
             var vendor = new Vendor { BusinessName = application.BusinessName, ContactName = application.ContactName, Email = application.Email, Phone = application.Phone, City = application.City, PasswordHash = application.PasswordHash, Status = "Approved", ApprovalNotificationPending = true };
             db.Vendors.Add(vendor);
