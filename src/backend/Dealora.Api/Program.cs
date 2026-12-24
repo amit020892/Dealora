@@ -1,7 +1,11 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 using Dealora.Api.Data;
 using Dealora.Api.Endpoints;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,9 +26,25 @@ builder.Services.AddDbContext<DealoraDbContext>(options =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.Authority = builder.Configuration["Authentication:Authority"];
-        options.Audience = builder.Configuration["Authentication:Audience"];
-        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        var demoKey = builder.Configuration["Authentication:DemoSigningKey"];
+        if (builder.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(demoKey))
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(demoKey)),
+                RoleClaimType = ClaimTypes.Role,
+                ClockSkew = TimeSpan.FromMinutes(1)
+            };
+        }
+        else
+        {
+            options.Authority = builder.Configuration["Authentication:Authority"];
+            options.Audience = builder.Configuration["Authentication:Audience"];
+            options.RequireHttpsMetadata = true;
+        }
     });
 builder.Services.AddAuthorization(options =>
 {
@@ -45,6 +65,35 @@ app.UseSwaggerUI();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapPost("/api/v1/demo/login", async (DemoLoginRequest request, DealoraDbContext db) =>
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var role = string.Empty;
+        string? vendorId = null;
+        var valid = email == "admin@dealora.demo"
+            && request.Password == app.Configuration["DemoAuth:AdminPassword"];
+        if (valid) role = "Admin";
+        else
+        {
+            var vendor = await db.Vendors.SingleOrDefaultAsync(x => x.Email == email && x.Status == "Approved");
+            valid = vendor is not null && email == "hello@urbantable.demo"
+                && request.Password == app.Configuration["DemoAuth:VendorPassword"];
+            if (valid) { role = "Vendor"; vendorId = vendor!.Id.ToString(); }
+        }
+        if (!valid) return Results.Unauthorized();
+        var key = app.Configuration["Authentication:DemoSigningKey"]!;
+        var claims = new List<Claim> { new(JwtRegisteredClaimNames.Sub, email), new(ClaimTypes.Name, email), new(ClaimTypes.Role, role) };
+        if (vendorId is not null) claims.Add(new Claim("vendor_id", vendorId));
+        var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
+        var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
+        var expires = DateTime.UtcNow.AddHours(2);
+        var jwt = new JwtSecurityToken(issuer: "Dealora.LocalDemo", claims: claims, expires: expires, signingCredentials: credentials);
+        return Results.Ok(new { accessToken = new JwtSecurityTokenHandler().WriteToken(jwt), expiresAt = expires, role });
+    });
+}
 
 app.MapGet("/api/v1/health", () => Results.Ok(new { status = "ok", service = "Dealora.Api", database = databaseProvider }));
 app.MapGet("/api/v1/categories", async (DealoraDbContext db) =>
@@ -90,3 +139,5 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+public sealed record DemoLoginRequest(string Email, string Password);
