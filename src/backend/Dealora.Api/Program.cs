@@ -1,4 +1,5 @@
 using Dealora.Api.Data;
+using Dealora.Api.Endpoints;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 
