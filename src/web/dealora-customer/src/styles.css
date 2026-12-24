@@ -14,3 +14,42 @@
 .details-toggle span{font-size:16px}.deal-details{margin-top:12px;padding:15px;background:#fffaf5;border:1px solid #f1e7dc;border-radius:9px}
 .deal-details>div{padding:9px 0;border-bottom:1px solid #f0e7df}.deal-details>div:last-child{border-bottom:0}
 .deal-details b{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#ad6345}.deal-details p{white-space:pre-line;font-size:11px;line-height:1.65;color:#655b52;margin:5px 0}.deal-details h4{font:700 15px 'DM Sans';margin:0 0 8px;color:#312820}.deal-details a{font-size:11px;color:#c45e39}
+
+
+/* Full-section editorial carousel */
+.hero-carousel-section{min-height:500px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7%;background:#fff2e6;transition:background-color .35s ease}
+.hero-carousel-section .hero-copy{transition:opacity .3s ease,transform .3s ease}
+.hero-carousel-section.slide-transition .hero-copy{opacity:.45;transform:translateY(5px)}
+.hero-carousel-section .hero-art{height:360px}
+.hero-carousel-section .hero-carousel{width:100%;max-width:470px;height:330px}
+.hero-carousel-section .hero-slide-copy{left:30px;right:28px}
+.hero-carousel-section .hero-copy h1{max-width:560px}
+.offer-clickable{cursor:pointer;outline-offset:4px}
+.offer-clickable:focus-visible{outline:3px solid #e96b43}
+.offer-clickable .details-toggle{pointer-events:none}
+.offer-detail-page{min-height:70vh;background:#fffdf9;padding:28px 8% 80px}
+.detail-breadcrumb{display:flex;align-items:center;gap:16px;margin-bottom:24px;color:#92877e;font-size:12px}
+.detail-breadcrumb button{border:0;background:transparent;color:#b85c39;font:700 13px 'DM Sans';cursor:pointer;padding:8px 0}
+.detail-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:42px;align-items:center}
+.detail-main-image{min-height:420px;border-radius:18px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.detail-main-image .discount{top:20px;left:20px}
+.detail-summary h1{font:700 clamp(34px,4vw,52px)/1.12 'Playfair Display';letter-spacing:-1px;margin:14px 0}
+.detail-description{color:#756b62;line-height:1.8;font-size:15px}
+.detail-price{display:flex;align-items:center;gap:14px;margin:26px 0}
+.detail-price strong{font-size:34px}.detail-price del{color:#a69b91}.detail-price span{color:#36865b;font-size:13px;font-weight:700}
+.detail-summary-actions .primary{border:0;cursor:pointer;font:700 14px 'DM Sans'}
+.detail-note{font-size:11px;line-height:1.6;color:#968b80;margin-top:18px}
+.detail-content{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;margin-top:48px;align-items:start}
+.detail-sections{display:grid;gap:16px}
+.detail-panel,.detail-side-card{background:white;border:1px solid #efe7df;border-radius:14px;padding:25px}
+.detail-panel h2,.detail-side-card h2{font:700 24px 'Playfair Display';margin:0 0 16px}
+.detail-panel h3{font:700 15px 'DM Sans';margin:18px 0 8px;color:#40362e}
+.detail-panel p{white-space:pre-line;color:#71675f;font-size:13px;line-height:1.8;margin:8px 0}
+.detail-panel a{color:#bd603c;font-size:13px;font-weight:700;text-decoration:none}
+.detail-side-card{position:sticky;top:24px;background:#fff2e6}
+.detail-side-card p{font-size:13px;line-height:1.7;color:#756b62}
+.detail-side-card .primary{border:0;cursor:pointer;font:700 13px 'DM Sans'}
+.detail-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.detail-gallery img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+@media(max-width:850px){.hero-carousel-section{grid-template-columns:1fr;gap:25px;padding:55px 7%}.hero-carousel-section .hero-art{height:300px}.hero-carousel-section .hero-carousel{height:275px}.detail-hero{grid-template-columns:1fr}.detail-main-image{min-height:330px}.detail-content{grid-template-columns:1fr}.detail-side-card{position:static}}
+@media(max-width:520px){.offer-detail-page{padding:22px 5% 55px}.detail-main-image{min-height:260px}.detail-panel,.detail-side-card{padding:18px}.detail-gallery{grid-template-columns:repeat(2,1fr)}}
