@@ -152,7 +152,10 @@ using (var scope = app.Services.CreateScope())
     // SQLite is the zero-install demo/development store. EnsureCreated creates its schema
     // from the current model; production SQL Server continues to use versioned migrations.
     if (db.Database.IsSqlite())
+    {
         await db.Database.EnsureCreatedAsync();
+        await EnsureSqliteVendorOnboardingSchemaAsync(db);
+    }
     else
         await db.Database.MigrateAsync();
 
@@ -162,3 +165,40 @@ using (var scope = app.Services.CreateScope())
 app.Run();
 
 public sealed record DemoLoginRequest(string Email, string Password);
+
+static async Task EnsureSqliteVendorOnboardingSchemaAsync(DealoraDbContext db)
+{
+    await db.Database.OpenConnectionAsync();
+    try
+    {
+        var connection = db.Database.GetDbConnection();
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA table_info('Vendors')";
+            await using var reader = await command.ExecuteReaderAsync();
+            var hasPasswordHash = false;
+            while (await reader.ReadAsync())
+                if (reader.GetString(1).Equals("PasswordHash", StringComparison.OrdinalIgnoreCase)) hasPasswordHash = true;
+            await reader.CloseAsync();
+            if (!hasPasswordHash)
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE Vendors ADD COLUMN PasswordHash TEXT NOT NULL DEFAULT ''");
+        }
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS VendorInvitations (
+                Id TEXT NOT NULL PRIMARY KEY, Email TEXT NOT NULL, TokenHash TEXT NOT NULL,
+                InvitedBy TEXT NOT NULL, CreatedAt TEXT NOT NULL, ExpiresAt TEXT NOT NULL, ConsumedAt TEXT NULL
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_VendorInvitations_TokenHash ON VendorInvitations(TokenHash);
+            CREATE INDEX IF NOT EXISTS IX_VendorInvitations_Email_ConsumedAt ON VendorInvitations(Email, ConsumedAt);
+            CREATE TABLE IF NOT EXISTS VendorApplications (
+                Id TEXT NOT NULL PRIMARY KEY, BusinessName TEXT NOT NULL, ContactName TEXT NOT NULL,
+                Email TEXT NOT NULL, Phone TEXT NOT NULL, City TEXT NOT NULL, PasswordHash TEXT NOT NULL,
+                Status TEXT NOT NULL, ValidationNotes TEXT NOT NULL, ApprovalTokenHash TEXT NOT NULL,
+                CreatedAt TEXT NOT NULL, ValidatedAt TEXT NULL, ReviewedAt TEXT NULL, ApprovalTokenExpiresAt TEXT NULL
+            );
+            CREATE INDEX IF NOT EXISTS IX_VendorApplications_Email ON VendorApplications(Email);
+            CREATE INDEX IF NOT EXISTS IX_VendorApplications_ApprovalTokenHash ON VendorApplications(ApprovalTokenHash);
+            """);
+    }
+    finally { await db.Database.CloseConnectionAsync(); }
+}
