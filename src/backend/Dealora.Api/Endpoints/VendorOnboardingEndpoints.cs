@@ -73,7 +73,7 @@ public static class VendorOnboardingEndpoints
 
         app.MapPost("/api/v1/vendor-onboarding/register", async (RegisterVendorRequest request, DealoraDbContext db) =>
         {
-            if (string.IsNullOrWhiteSpace(request.InvitationToken) || request.Password?.Length < 12)
+            if (string.IsNullOrWhiteSpace(request.InvitationToken) || string.IsNullOrEmpty(request.Password) || request.Password.Length < 12)
                 return Results.ValidationProblem(new Dictionary<string,string[]> { ["registration"] = ["A valid invitation and a password of at least 12 characters are required."] });
             var email = (request.Email ?? "").Trim().ToLowerInvariant();
             var hash = VendorApplicationProcessor.HashToken(request.InvitationToken);
