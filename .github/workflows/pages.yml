@@ -24,7 +24,7 @@ jobs:
       - name: Configure static demo mode
         working-directory: src/web/dealora-customer
         run: |
-          printf '%s\\n' 'globalThis.DEALORA_API_URL = "";' > src/assets/config.js
+          echo 'globalThis.DEALORA_API_URL = "";' > src/assets/config.js
       - run: npm install
         working-directory: src/web/dealora-customer
       - run: npm run build -- --configuration production --base-href /Dealora/
