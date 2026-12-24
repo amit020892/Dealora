@@ -38,4 +38,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dealora-customer-web
-          path: src/web/dealora-customer/dist/dealora-customer/browser
+          path: src/web/dealora-customer/dist/dealora-customer
