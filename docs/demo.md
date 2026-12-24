@@ -1,40 +1,46 @@
 # Dealora demo
 
-## Public preview
+## Public customer preview
 
-The customer marketplace is designed to run as a static site with built-in sample data. It does not require a live API or database to show the current demo experience.
+The customer marketplace runs as a static site with built-in sample data. It does not require a live API or database.
 
-After the GitHub Pages workflow is merged and Pages is enabled, the site will be published at:
+After the GitHub Pages workflow is merged and Pages is enabled, visit:
 
 `https://amit020892.github.io/Dealora/`
 
-## Publish with GitHub Pages
+Enable **Settings → Pages → Build and deployment → GitHub Actions**, then merge the demo change into `main` or run **Deploy demo site** manually. The workflow publishes a static customer catalogue without Netlify credentials or backend hosting.
 
-1. Open the repository **Settings → Pages**.
-2. Under **Build and deployment**, choose **GitHub Actions** as the source.
-3. Merge the demo-site change into `main` (or run **Deploy demo site** manually from the Actions tab).
-4. Open the Pages URL above. The first deployment may take a few minutes.
+## Local full demo
 
-The workflow builds Angular with the repository subpath, injects an empty API URL to activate demo data, and publishes the static site. No Netlify account, deployment token, database server or backend hosting is needed.
+Requirements: .NET 10 SDK and Node.js 22+.
 
-## Local preview
+1. Run `scripts/setup.ps1` or `scripts/setup.bat`.
+2. Start the API with `scripts/run-api.ps1`.
+3. Start Angular with `scripts/run-web.ps1`.
+4. Open `http://localhost:4200`.
+5. Open **Admin** or **Vendor portal** from the top navigation.
 
-```powershell
-cd src/web/dealora-customer
-npm install
-npm start
-```
+SQLite creates `src/backend/Dealora.Api/dealora.db` automatically and seeds a starter agent, vendor, categories and sample offers.
 
-Open `http://localhost:4200`. The empty API URL in `src/assets/config.js` activates the sample catalogue.
+Set `globalThis.DEALORA_API_URL = "http://localhost:5000";` in `src/web/dealora-customer/src/assets/config.js` to connect the browser to the API. The API CORS allow-list defaults to localhost:4200.
 
-## Connect a local API (optional)
+## Admin workflow
 
-1. Start the .NET API using `scripts/run-api.ps1`.
-2. Set `globalThis.DEALORA_API_URL = "http://localhost:5000";` in `src/web/dealora-customer/src/assets/config.js`.
-3. Refresh the web app.
+The admin workspace uses a bearer token from a trusted JWT identity provider with the `Admin` role. It supports:
+- Create and list agents.
+- Create vendors and assign an agent.
+- Update vendor status (Pending, Approved, Suspended).
+- Create offers linked to a category and optional vendor.
+- Approve or reject offers submitted by vendors.
 
-If the API cannot be reached, the customer app falls back to its built-in sample catalogue.
+## Vendor workflow
 
-## Demo limitations
+The vendor workspace uses a bearer token with the `Vendor` role and a `vendor_id` claim containing the vendor record ID. Approved vendors can submit offers; submissions enter `PendingApproval` and are not visible to customers until an admin approves them.
 
-All merchants, offers, prices and images are illustrative sample content. Sign-in, checkout, payments, vendor onboarding and admin workflows are not part of this public preview. Do not use sample offers to make real purchases.
+## Authentication note
+
+No shared demo credentials or production token-signing key are committed to the repository. Provision identities and role claims through a trusted identity provider, then paste the resulting access token into the relevant workspace. Admin APIs require the Admin role; partner APIs require the Vendor role and enforce vendor ownership.
+
+## Important limitations
+
+The GitHub Pages preview is the static customer catalogue only. Admin and vendor workspaces require a live API and configured authentication, so use them locally until the API and identity provider are deployed. Sample businesses, prices and imagery are illustrative, not live commercial offers.
