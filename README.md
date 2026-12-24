@@ -2,43 +2,57 @@
 
 **Discover Deals. Unlock Experiences.**
 
-Dealora is a multi-vendor offers marketplace with a customer catalogue, an operations console and a vendor workspace.
+Dealora is a multi-vendor offers marketplace with three separately hosted web applications backed by one shared API.
 
-## Preview and local demo
+## Applications and URLs
 
-- **Public customer preview:** after GitHub Pages is enabled and the demo workflow deploys, visit https://amit020892.github.io/Dealora/.
-- **Local admin/vendor demo:** requires the .NET API and a JWT from a trusted identity provider. No SQL Server or PostgreSQL installation is needed.
+| Application | Purpose | Production URL pattern |
+|---|---|---|
+| Customer marketplace | Browse categories and discover offers | `www.dealora.com` |
+| Admin portal | Create agents and vendors, manage vendor status, create offers and moderate submissions | `admin.dealora.com` |
+| Vendor portal | Submit offers and track approval status for the signed-in vendor | `partner.dealora.com` |
+| Shared API | Data, authentication and role-protected business operations | `api.dealora.com` |
 
-On Windows, run `scripts/setup.ps1` (PowerShell) or `scripts/setup.bat`. The setup scripts check for the **.NET 10 SDK** and **Node.js 22+** and install missing prerequisites through **Windows Package Manager (winget)**. They then restore .NET packages and install Angular npm packages. If winget is unavailable, install/update **App Installer** from Microsoft Store and rerun setup. An internet connection is required for first-time installation and package restore.
+These are proposed domain patterns. The repository does not claim that these domains are deployed. The applications are separate Angular build targets and can be deployed to independent hosting sites/domains.
 
-1. Run `scripts/setup.ps1` or `scripts/setup.bat`.
-2. Run `scripts/run-api.ps1` in one terminal.
-3. Run `scripts/run-web.ps1` in another terminal.
-4. Open http://localhost:4200.
-5. Use **Admin** or **Vendor portal** in the navigation to open the relevant workspace.
+## Local development (Windows)
 
-The API creates a local SQLite database at `src/backend/Dealora.Api/dealora.db` and seeds sample agents, vendors, categories and offers. SQLite is file-based; no database server or account is required.
+Requirements: .NET 10 SDK and Node.js 22+. Run `scripts/setup.ps1` or `scripts/setup.bat`; they install missing prerequisites through Windows Package Manager (`winget`), then restore .NET and npm packages. If winget is unavailable, install/update App Installer and rerun setup. An internet connection is required.
 
-Set `globalThis.DEALORA_API_URL = "http://localhost:5000";` in `src/web/dealora-customer/src/assets/config.js` to connect the web app to the local API. Keep it empty for the read-only static customer preview.
+Open separate terminals:
 
-## Demo workflows
+1. `scripts/run-api.ps1` — shared API at `http://localhost:5000`.
+2. `scripts/run-web.ps1` — customer marketplace at `http://localhost:4200`.
+3. `scripts/run-admin.ps1` — admin portal at `http://localhost:4300`.
+4. `scripts/run-partner.ps1` — vendor portal at `http://localhost:4400`.
 
-- Admin: create agents, onboard vendors, assign agents, create offers and approve/reject vendor-submitted offers.
-- Vendor: submit offers and track review status. Vendor access is scoped by the `vendor_id` JWT claim.
-- Customer: browse active published offers and categories.
+Each command has a matching `.bat` launcher. The API uses a local SQLite database at `src/backend/Dealora.Api/dealora.db`; no SQL Server or PostgreSQL installation is needed.
 
-The portal asks for a bearer token from a configured identity provider. The repository does not contain shared demo passwords, public admin registration or a token-signing secret. Configure a trusted JWT issuer/audience and provision Admin/Vendor roles out-of-band before using protected operations.
+## Admin and vendor capabilities
 
-## Structure
+- Admin: create and list field agents; onboard vendors; assign agents; update vendor status; create offers for Dealora or a selected vendor; approve/reject vendor-submitted offers.
+- Vendor: submit offers and view moderation status. API access is scoped to the `vendor_id` JWT claim.
+- Customer: browse active, published offers and categories.
 
-- `src/backend/Dealora.Api` — ASP.NET Core .NET 10 API and EF Core.
-- `src/web/dealora-customer` — Angular customer, admin and vendor workspaces.
-- `docs` — demo, setup, architecture, security and deployment notes.
-- `scripts` — Windows setup and run helpers.
-- `.github/workflows` — build, release, Netlify and GitHub Pages automation.
+The Admin application is a separate build and URL. The customer marketplace does not link to or expose the Admin workspace. The Vendor application is also independently built and hosted.
+
+## Authentication and security
+
+Protected operations require bearer tokens from a trusted identity provider. Admin tokens must carry the `Admin` role. Vendor tokens must carry the `Vendor` role and the matching `vendor_id` claim. No public admin registration or production token-signing secret is shipped. Local demo login is enabled only when the API runs in Development. Configure `Authentication__Authority`, `Authentication__Audience` and `Cors__AllowedOrigins__0` (plus the other origins) for a deployed API. Tokens are held in page memory and cleared on refresh.
+
+## Build artifacts
+
+From `src/web/dealora-customer`:
+
+- `npm run build:customer` → `dist/dealora-customer`
+- `npm run build:admin` → `dist/dealora-admin`
+- `npm run build:partner` → `dist/dealora-partner`
+- `npm run build:all` → builds all three applications
+
+GitHub Actions builds all three independent artifacts. Netlify configuration files are provided: `netlify.toml` (customer), `netlify.admin.toml` and `netlify.partner.toml`. Create a separate hosting site for each portal, set `DEALORA_API_URL` to the deployed HTTPS API base URL, and use the matching config file when linking/deploying each site.
 
 ## Scope
 
-This is a demo foundation, not a production commerce platform. Checkout, payments, customer identity, vouchers, QR redemption, commissions and settlement are future work. SQLite uses `EnsureCreated` for a fresh demo database; choose a provider and create a tested migration baseline before production.
+This is a demo foundation, not a production commerce platform. Checkout, payments, customer identity, vouchers, QR redemption, commissions, settlements and production hosting remain future work. SQLite uses `EnsureCreated` for the demo; create and test a provider-specific migration baseline before production.
 
-See [Demo guide](docs/demo.md), [Architecture](docs/architecture/overview.md) and [Access control](docs/security/access-control.md).
+See [Demo guide](docs/demo.md), [Architecture](docs/architecture/overview.md), [Access control](docs/security/access-control.md) and [Deployment](docs/deployment/portals.md).
