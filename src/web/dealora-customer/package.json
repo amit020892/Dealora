@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "npm run start:customer",
-    "build": "ng build",
+    "build": "npm run build:customer",
     "start:customer": "ng serve dealora-customer --host 0.0.0.0 --port 4200",
     "start:admin": "ng serve dealora-admin --host 0.0.0.0 --port 4300",
     "start:partner": "ng serve dealora-partner --host 0.0.0.0 --port 4400",
