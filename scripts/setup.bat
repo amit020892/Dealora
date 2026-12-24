@@ -1,10 +1,9 @@
 @echo off
-set ROOT=%~dp0..
-where dotnet >nul 2>nul || (echo .NET 10 SDK required.& exit /b 1)
-where npm >nul 2>nul || (echo Node.js LTS and npm required.& exit /b 1)
-dotnet restore "%ROOT%\src\backend\Dealora.Api\Dealora.Api.csproj" || exit /b 1
-pushd "%ROOT%\src\web\dealora-customer"
-call npm install
+setlocal
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1"
 set RESULT=%errorlevel%
-popd
+if not "%RESULT%"=="0" (
+  echo.
+  echo Dealora setup failed. Review the message above.
+)
 exit /b %RESULT%
