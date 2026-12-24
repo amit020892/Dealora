@@ -1,1 +1,32 @@
-{"name":"dealora-customer","version":"0.1.0","private":true,"scripts":{"start":"ng serve --host 0.0.0.0","build":"ng build"},"dependencies":{"@angular/common":"^20.0.0","@angular/compiler":"^20.0.0","@angular/core":"^20.0.0","@angular/platform-browser":"^20.0.0","rxjs":"~7.8.0","tslib":"^2.3.0","zone.js":"~0.15.0","@angular/forms":"^20.0.0"},"devDependencies":{"@angular-devkit/build-angular":"^20.0.0","@angular/cli":"^20.0.0","@angular/compiler-cli":"^20.0.0","typescript":"~5.8.0"}}
+{
+  "name": "dealora-customer",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "ng serve --host 0.0.0.0",
+    "build": "ng build",
+    "start:customer": "ng serve dealora-customer --host 0.0.0.0 --port 4200",
+    "start:admin": "ng serve dealora-admin --host 0.0.0.0 --port 4300",
+    "start:partner": "ng serve dealora-partner --host 0.0.0.0 --port 4400",
+    "build:customer": "ng build dealora-customer",
+    "build:admin": "ng build dealora-admin",
+    "build:partner": "ng build dealora-partner",
+    "build:all": "npm run build:customer && npm run build:admin && npm run build:partner"
+  },
+  "dependencies": {
+    "@angular/common": "^20.0.0",
+    "@angular/compiler": "^20.0.0",
+    "@angular/core": "^20.0.0",
+    "@angular/platform-browser": "^20.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0",
+    "@angular/forms": "^20.0.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^20.0.0",
+    "@angular/cli": "^20.0.0",
+    "@angular/compiler-cli": "^20.0.0",
+    "typescript": "~5.8.0"
+  }
+}
