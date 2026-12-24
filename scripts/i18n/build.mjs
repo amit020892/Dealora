@@ -34,6 +34,7 @@ if (errors.length) {
   process.exit(1);
 }
 console.log('Translation files validated: ' + locales.join(', '));
+if (process.argv.includes('--validate-only')) process.exit(0);
 console.log('Building all Dealora Angular portals...');
 const command = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const result = spawnSync(command, ['run', 'build:all'], { cwd: webRoot, stdio: 'inherit', shell: process.platform === 'win32' });
