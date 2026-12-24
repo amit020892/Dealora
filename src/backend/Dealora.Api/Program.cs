@@ -164,7 +164,6 @@ using (var scope = app.Services.CreateScope())
 
 app.Run();
 
-public sealed record DemoLoginRequest(string Email, string Password);
 
 static async Task EnsureSqliteVendorOnboardingSchemaAsync(DealoraDbContext db)
 {
@@ -210,3 +209,5 @@ static async Task EnsureSqliteVendorOnboardingSchemaAsync(DealoraDbContext db)
     }
     finally { await db.Database.CloseConnectionAsync(); }
 }
+
+public sealed record DemoLoginRequest(string Email, string Password);
