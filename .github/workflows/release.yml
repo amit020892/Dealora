@@ -1,0 +1,38 @@
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example v0.1.0
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  package:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: dotnet restore src/backend/Dealora.Api/Dealora.Api.csproj
+      - run: dotnet publish src/backend/Dealora.Api/Dealora.Api.csproj -c Release -o release/api
+      - run: npm install && npm run build
+        working-directory: src/web/dealora-customer
+      - run: mkdir -p release/customer-web && cp -R src/web/dealora-customer/dist/dealora-customer/browser/. release/customer-web/
+      - run: cd release && zip -r ../dealora-release.zip .
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Dealora ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: dealora-release.zip
