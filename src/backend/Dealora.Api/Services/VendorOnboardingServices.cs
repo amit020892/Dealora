@@ -108,7 +108,10 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
                 var adminUrl = configuration["PortalUrls:Admin"] ?? "http://localhost:4300";
                 var link = $"{adminUrl.TrimEnd('/')}/?approvalToken={Uri.EscapeDataString(rawToken)}";
                 var body = $"<h2>Vendor registration ready for review</h2><p><b>{WebUtility.HtmlEncode(item.BusinessName)}</b> ({WebUtility.HtmlEncode(item.Email)}) passed automated registration checks.</p><p><a href=\"{WebUtility.HtmlEncode(link)}\">Open the Admin Portal to review this application</a></p><p>Approval still requires an authenticated administrator.</p>";
-                await email.SendAsync(configuration["Email:AdminReviewTo"] ?? configuration["Email:From"]!, "Dealora vendor registration approval required", body, ct);
+                var adminTo = configuration["Email:AdminReviewTo"];
+                if (string.IsNullOrWhiteSpace(adminTo)) adminTo = configuration["Email:From"];
+                if (string.IsNullOrWhiteSpace(adminTo)) throw new InvalidOperationException("Email:AdminReviewTo or Email:From must be configured.");
+                await email.SendAsync(adminTo, "Dealora vendor registration approval required", body, ct);
                 item.Status = "AwaitingAdminApproval";
                 await db.SaveChangesAsync(ct);
             }
