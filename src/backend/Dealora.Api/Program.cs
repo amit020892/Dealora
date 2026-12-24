@@ -47,10 +47,27 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             options.RequireHttpsMetadata = true;
         }
     });
+builder.Services.AddAuthentication().AddJwtBearer("VendorBearer", options =>
+{
+    var signingKey = builder.Configuration["Authentication:VendorSigningKey"];
+    if (string.IsNullOrWhiteSpace(signingKey) && builder.Environment.IsDevelopment())
+        signingKey = builder.Configuration["Authentication:DemoSigningKey"];
+    if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
+        throw new InvalidOperationException("Configure Authentication:VendorSigningKey with at least 32 bytes.");
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true, ValidIssuer = "Dealora.Vendor",
+        ValidateAudience = true, ValidAudience = "Dealora.VendorPortal",
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+        RoleClaimType = ClaimTypes.Role,
+        ClockSkew = TimeSpan.FromMinutes(1)
+    };
+});
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Admin"));
-    options.AddPolicy("VendorOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Vendor"));
+    options.AddPolicy("VendorOnly", policy => policy.AddAuthenticationSchemes("VendorBearer").RequireAuthenticatedUser().RequireRole("Vendor"));
 });
 builder.Services.AddScoped<IDealoraEmailSender, SmtpDealoraEmailSender>();
 builder.Services.AddHostedService<VendorApplicationProcessor>();
