@@ -1,11 +1,5 @@
-name: Netlify Deploy
+name: Netlify Deploy (manual only)
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/web/dealora-customer/**'
-      - 'netlify.toml'
-      - '.github/workflows/netlify.yml'
   workflow_dispatch:
 permissions:
   contents: read
