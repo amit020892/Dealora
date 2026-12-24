@@ -39,5 +39,7 @@
   "category.travel": "Du lịch & Lưu trú",
   "category.fitness": "Thể hình",
   "category.home": "Nhà cửa & Đời sống",
-  "category.learning": "Học tập"
+  "category.learning": "Học tập",
+  "currency.updated": "Cập nhật",
+  "currency.ratesBy": "Tỷ giá từ ExchangeRate-API"
 }
