@@ -53,6 +53,6 @@ GitHub Actions builds all three independent artifacts. Netlify deployment is man
 
 ## Scope
 
-This is a demo foundation, not a production commerce platform. Checkout, payments, customer identity, vouchers, QR redemption, commissions, settlements and production hosting remain future work. SQLite uses `EnsureCreated` for the demo; create and test a provider-specific migration baseline before production.
+This is a demo foundation, not a production commerce platform. The customer UI includes a simulated cart, checkout, payment confirmation and demo voucher claim codes. Real payment processing, durable orders/vouchers, customer identity, QR redemption, commissions, settlements and production hosting remain future work. SQLite uses `EnsureCreated` for the demo; create and test a provider-specific migration baseline before production.
 
 See [Demo guide](docs/demo.md), [Vendor onboarding](docs/vendor-onboarding.md), [Offer content standard](docs/offer-content-standard.md), [Architecture](docs/architecture/overview.md), [Access control](docs/security/access-control.md) and [Deployment](docs/deployment/pipelines.md).
