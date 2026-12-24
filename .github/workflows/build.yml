@@ -33,6 +33,8 @@ jobs:
           node-version: 22
       - run: npm install
         working-directory: src/web/dealora-customer
+      - name: Validate translation resources
+        run: node scripts/i18n/build.mjs --validate-only
       - name: Build customer marketplace
         run: npm run build:customer
         working-directory: src/web/dealora-customer
