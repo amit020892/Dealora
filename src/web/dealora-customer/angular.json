@@ -28,6 +28,9 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "buildTarget": "dealora-customer:build"
+          },
           "configurations": {
             "development": {
               "buildTarget": "dealora-customer:build"
