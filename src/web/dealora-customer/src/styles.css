@@ -200,3 +200,41 @@
   .related-carousel{grid-auto-columns:minmax(175px,76vw);gap:12px}
   .cart-related-carousel{grid-auto-columns:minmax(175px,76vw)}
 }
+
+
+/* Accessible previous/next controls for horizontally scrolling deal rails. */
+.carousel-shell{position:relative;min-width:0;padding:0 2px}
+.carousel-shell .related-carousel{scroll-behavior:smooth;scrollbar-width:thin}
+.rail-arrow{
+  position:absolute;
+  z-index:2;
+  top:50%;
+  transform:translateY(-50%);
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border:1px solid #eadfd4;
+  border-radius:50%;
+  background:rgba(255,253,249,.96);
+  color:#8f4d32;
+  box-shadow:0 5px 18px #39271920;
+  font:400 29px/1 'DM Sans',sans-serif;
+  cursor:pointer;
+  transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.rail-arrow:hover{background:#e96b43;color:#fff;box-shadow:0 8px 22px #39271930}
+.rail-arrow:focus-visible{outline:3px solid #e96b43;outline-offset:3px}
+.rail-prev{left:-14px}
+.rail-next{right:-14px}
+.cart-recommendations .rail-arrow{top:46%}
+@media(max-width:600px){
+  .rail-arrow{width:35px;height:35px;font-size:24px}
+  .rail-prev{left:-8px}
+  .rail-next{right:-8px}
+  .carousel-shell .related-carousel{padding-left:28px;padding-right:28px;scroll-padding-inline:28px}
+}
+@media(prefers-reduced-motion:reduce){
+  .carousel-shell .related-carousel{scroll-behavior:auto}
+  .rail-arrow{transition:none}
+}
