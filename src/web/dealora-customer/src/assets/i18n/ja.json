@@ -39,5 +39,7 @@
   "category.travel": "旅行・宿泊",
   "category.fitness": "フィットネス",
   "category.home": "ホーム・暮らし",
-  "category.learning": "学び"
+  "category.learning": "学び",
+  "currency.updated": "更新",
+  "currency.ratesBy": "レート提供元: ExchangeRate-API"
 }
