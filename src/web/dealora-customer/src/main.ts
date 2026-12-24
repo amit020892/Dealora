@@ -49,7 +49,7 @@ class AppComponent implements OnInit {
  private readonly apiUrl=globalThis.DEALORA_API_URL?.trim()||'';
  readonly isAdmin=location.pathname.startsWith('/admin')||location.search.includes('workspace=admin');
  readonly isPartner=location.pathname.startsWith('/partner')||location.search.includes('workspace=partner');
- categories=demoCategories; offers=demoOffers; loading=true; token=localStorage.getItem('dealora.accessToken')||''; error='';
+ categories=demoCategories; offers=demoOffers; loading=true; token=''; error='';
  agents:Agent[]=[];vendors:Vendor[]=[];adminOffers:Offer[]=[];partnerOffers:Offer[]=[];
  agent={fullName:'',email:'',phone:'',region:''};
  vendor={businessName:'',contactName:'',email:'',phone:'',city:'',agentId:'',status:'Pending'};
@@ -58,8 +58,8 @@ class AppComponent implements OnInit {
  get pendingCount(){return this.adminOffers.filter(x=>x.status==='PendingApproval').length;}
  ngOnInit(){if(this.isAdmin||this.isPartner){this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:()=>{}});if(this.token)this.loadWorkspace();return;}if(!this.apiUrl){this.loading=false;return;}this.http.get<Category[]>(this.url('/api/v1/categories')).subscribe({next:x=>this.categories=x,error:()=>{}});this.http.get<Offer[]>(this.url('/api/v1/offers')).subscribe({next:x=>{this.offers=x;this.loading=false;},error:()=>this.loading=false});}
  icon(v:string){return ({utensils:'🍽️',sparkles:'✨','shopping-bag':'🛍️',ticket:'🎟️'} as Record<string,string>)[v]||'✦';}
- connectAdmin(){localStorage.setItem('dealora.accessToken',this.token);this.loadWorkspace();}
- connectPartner(){localStorage.setItem('dealora.accessToken',this.token);this.loadWorkspace();}
+ connectAdmin(){this.loadWorkspace();}
+ connectPartner(){this.loadWorkspace();}
  private headers(){return new HttpHeaders({Authorization:'Bearer '+this.token});}
  private url(path:string){return this.apiUrl+path;}
  private loadWorkspace(){this.error='';const h=this.headers();if(this.isAdmin){this.http.get<Agent[]>(this.url('/api/v1/admin/agents'),{headers:h}).subscribe({next:x=>this.agents=x,error:e=>this.fail(e)});this.http.get<Vendor[]>(this.url('/api/v1/admin/vendors'),{headers:h}).subscribe({next:x=>this.vendors=x,error:e=>this.fail(e)});this.http.get<Offer[]>(this.url('/api/v1/admin/offers'),{headers:h}).subscribe({next:x=>this.adminOffers=x,error:e=>this.fail(e)});}if(this.isPartner)this.http.get<Offer[]>(this.url('/api/v1/partner/offers'),{headers:h}).subscribe({next:x=>this.partnerOffers=x,error:e=>this.fail(e)});}
