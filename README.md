@@ -49,7 +49,7 @@ From `src/web/dealora-customer`:
 - `npm run build:partner` → `dist/dealora-partner`
 - `npm run build:all` → builds all three applications
 
-GitHub Actions builds all three independent artifacts. Netlify configuration files are provided: `netlify.toml` (customer), `netlify.admin.toml` and `netlify.partner.toml`. Create a separate hosting site for each portal, set `DEALORA_API_URL` to the deployed HTTPS API base URL, and use the matching config file when linking/deploying each site.
+GitHub Actions builds all three independent artifacts. Netlify deployment is manual-only: builds, pull requests and merges never deploy to Netlify. Netlify configuration files are provided: `netlify.toml` (customer), `netlify.admin.toml` and `netlify.partner.toml`. Create a separate hosting site for each portal, set `DEALORA_API_URL` to the deployed HTTPS API base URL, and use the matching config file when linking/deploying each site.
 
 ## Scope
 
