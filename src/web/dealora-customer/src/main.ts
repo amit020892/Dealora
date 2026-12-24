@@ -103,7 +103,7 @@ class AppComponent implements OnInit, OnDestroy {
  makePayment(){if(!this.customer.name||!this.customer.email||!this.customer.phone||!this.cart.length)return;this.purchasedLines=this.cart.map(x=>({...x}));this.purchasedTotal=this.cartTotal;this.lastOrderId='DL-'+Date.now().toString().slice(-8);this.checkoutComplete=true;this.showCheckout=false;this.cart=[];this.persistCart();window.history.pushState({},'','#order-confirmation');window.scrollTo({top:0,behavior:'smooth'});}
  claimCode(id:string){return 'DL-'+id.toUpperCase()+'-'+this.lastOrderId.slice(-4);}
  continueShopping(){this.checkoutComplete=false;this.purchasedLines=[];this.backToOffers();}
- similarOffers(o:Offer){return this.offers.filter(x=>x.id!==o.id&&(x.categoryName===o.categoryName||x.categoryName!==o.categoryName)).slice(0,6);}\n cartRecommendedOffers(){const inCart=new Set(this.cart.map(x=>x.offer.id));const categories=new Set(this.cart.map(x=>x.offer.categoryName));return this.offers.filter(x=>!inCart.has(x.id)).sort((a,b)=>Number(categories.has(b.categoryName))-Number(categories.has(a.categoryName))).slice(0,10);}
+ similarOffers(o:Offer){return this.offers.filter(x=>x.id!==o.id).sort((a,b)=>Number(b.categoryName===o.categoryName)-Number(a.categoryName===o.categoryName)).slice(0,8);}\n cartRecommendedOffers(){const inCart=new Set(this.cart.map(x=>x.offer.id));const categories=new Set(this.cart.map(x=>x.offer.categoryName));return this.offers.filter(x=>!inCart.has(x.id)).sort((a,b)=>Number(categories.has(b.categoryName))-Number(categories.has(a.categoryName))).slice(0,10);}
  filterCategory(name:string){this.activeCategory=name;document.getElementById('offers')?.scrollIntoView({behavior:'smooth'});}
 
 
