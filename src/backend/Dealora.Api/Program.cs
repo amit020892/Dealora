@@ -48,19 +48,24 @@ app.MapGet("/api/v1/categories", async (DealoraDbContext db) =>
         .Select(x => new { x.Id, x.Name, x.Slug, x.Description, x.Icon }).ToListAsync()));
 app.MapGet("/api/v1/offers", async (DealoraDbContext db, string? category, string? search) =>
 {
-    var query = db.Offers.AsNoTracking().Include(x => x.Category)
-        .Where(x => x.IsPublished && x.StartsAt <= DateTimeOffset.UtcNow && x.EndsAt > DateTimeOffset.UtcNow);
+    // Keep DateTimeOffset comparisons in memory for SQLite provider compatibility.
+    // The demo catalogue is intentionally small; move these predicates back to SQL
+    // when the production provider and indexing strategy are finalized.
+    var now = DateTimeOffset.UtcNow;
+    var offers = await db.Offers.AsNoTracking().Include(x => x.Category).ToListAsync();
+    var query = offers.Where(x => x.IsPublished && x.StartsAt <= now && x.EndsAt > now);
     if (!string.IsNullOrWhiteSpace(category))
         query = query.Where(x => x.Category.Slug == category);
     if (!string.IsNullOrWhiteSpace(search))
-        query = query.Where(x => x.Title.Contains(search) || x.Description.Contains(search));
-    return Results.Ok(await query.OrderByDescending(x => x.IsFeatured).ThenBy(x => x.EndsAt)
+        query = query.Where(x => x.Title.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || x.Description.Contains(search, StringComparison.OrdinalIgnoreCase));
+    return Results.Ok(query.OrderByDescending(x => x.IsFeatured).ThenBy(x => x.EndsAt)
         .Select(x => new
         {
             x.Id, x.Title, x.Description, x.MerchantName, CategoryName = x.Category.Name,
             CategorySlug = x.Category.Slug, x.Price, x.OriginalPrice, x.DiscountPercent,
             x.ImageUrl, x.IsFeatured, x.EndsAt
-        }).ToListAsync());
+        }).ToList());
 });
 app.MapGet("/api/v1/admin/overview", () => Results.Ok(new { message = "Admin access granted." }))
     .RequireAuthorization("AdminOnly");
