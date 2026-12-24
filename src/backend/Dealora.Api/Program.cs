@@ -161,6 +161,7 @@ using (var scope = app.Services.CreateScope())
         await db.Database.MigrateAsync();
 
     await DealoraSeed.InitializeAsync(db);
+    await DealoraExpandedCatalogSeed.EnsureAsync(db);
 }
 
 app.Run();
