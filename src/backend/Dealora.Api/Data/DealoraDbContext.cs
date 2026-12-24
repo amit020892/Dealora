@@ -7,10 +7,14 @@ public sealed class DealoraDbContext(DbContextOptions<DealoraDbContext> options)
  public DbSet<Offer> Offers => Set<Offer>();
  public DbSet<Agent> Agents => Set<Agent>();
  public DbSet<Vendor> Vendors => Set<Vendor>();
+ public DbSet<VendorInvitation> VendorInvitations => Set<VendorInvitation>();
+ public DbSet<VendorApplication> VendorApplications => Set<VendorApplication>();
  protected override void OnModelCreating(ModelBuilder modelBuilder)
  {
   modelBuilder.Entity<Category>(e => { e.HasKey(x=>x.Id); e.Property(x=>x.Name).HasMaxLength(80).IsRequired(); e.Property(x=>x.Slug).HasMaxLength(90).IsRequired(); e.HasIndex(x=>x.Slug).IsUnique(); });
   modelBuilder.Entity<Agent>(e => { e.HasKey(x=>x.Id); e.Property(x=>x.FullName).HasMaxLength(120).IsRequired(); e.Property(x=>x.Email).HasMaxLength(180).IsRequired(); e.HasIndex(x=>x.Email).IsUnique(); });
+  modelBuilder.Entity<VendorInvitation>(e => { e.HasKey(x=>x.Id); e.HasIndex(x=>x.TokenHash).IsUnique(); e.HasIndex(x=>new{x.Email,x.ConsumedAt}); });
+  modelBuilder.Entity<VendorApplication>(e => { e.HasKey(x=>x.Id); e.HasIndex(x=>x.Email); e.HasIndex(x=>x.ApprovalTokenHash); e.Property(x=>x.Status).HasMaxLength(40).IsRequired(); });
   modelBuilder.Entity<Vendor>(e => { e.HasKey(x=>x.Id); e.Property(x=>x.BusinessName).HasMaxLength(160).IsRequired(); e.Property(x=>x.Email).HasMaxLength(180).IsRequired(); e.Property(x=>x.Status).HasMaxLength(30).IsRequired(); e.HasOne(x=>x.Agent).WithMany(x=>x.Vendors).HasForeignKey(x=>x.AgentId).OnDelete(DeleteBehavior.SetNull); });
   modelBuilder.Entity<Offer>(e => { e.HasKey(x=>x.Id); e.Property(x=>x.Title).HasMaxLength(140).IsRequired(); e.Property(x=>x.MerchantName).HasMaxLength(120).IsRequired(); e.Property(x=>x.Price).HasPrecision(12,2); e.Property(x=>x.OriginalPrice).HasPrecision(12,2); e.Property(x=>x.Status).HasMaxLength(30).IsRequired(); e.HasOne(x=>x.Category).WithMany(x=>x.Offers).HasForeignKey(x=>x.CategoryId); e.HasOne(x=>x.Vendor).WithMany(x=>x.Offers).HasForeignKey(x=>x.VendorId).OnDelete(DeleteBehavior.SetNull); e.HasIndex(x=>new{x.IsPublished,x.StartsAt,x.EndsAt}); });
  }
@@ -26,7 +30,7 @@ public static class DealoraSeed
   var experiences=new Category{Name="Experiences",Slug="experiences",Description="Make memories with something new",Icon="ticket",DisplayOrder=4};
   db.Categories.AddRange(food,wellness,shopping,experiences);
   var agent=new Agent{FullName="Aarav Sharma",Email="aarav@dealora.demo",Phone="+91 98765 01010",Region="Patna"};
-  var vendor=new Vendor{BusinessName="The Urban Table",ContactName="Riya Verma",Email="hello@urbantable.demo",Phone="+91 98765 02020",City="Patna",Status="Approved",Agent=agent};
+  var vendor=new Vendor{BusinessName="The Urban Table",ContactName="Riya Verma",Email="hello@urbantable.demo",Phone="+91 98765 02020",City="Patna",Status="Approved",PasswordHash=Dealora.Api.Endpoints.VendorOnboardingEndpoints.HashPassword("DealoraDemo!2026"),Agent=agent};
   db.Agents.Add(agent); db.Vendors.Add(vendor);
   var start=DateTimeOffset.UtcNow.AddDays(-1); var end=DateTimeOffset.UtcNow.AddDays(30);
   db.Offers.AddRange(

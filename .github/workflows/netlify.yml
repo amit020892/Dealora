@@ -1,11 +1,5 @@
-name: Netlify Deploy
+name: Netlify Deploy (manual only)
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/web/dealora-customer/**'
-      - 'netlify.toml'
-      - '.github/workflows/netlify.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +25,7 @@ jobs:
           echo "globalThis.DEALORA_API_URL = \"$DEALORA_API_URL\";" > src/assets/config.js
       - run: npm install
         working-directory: src/web/dealora-customer
-      - run: npm run build
+      - run: npm run build:customer
         working-directory: src/web/dealora-customer
       - name: Deploy production site
         env:

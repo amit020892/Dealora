@@ -1,46 +1,54 @@
 # Dealora demo
 
-## Public customer preview
+## Separate applications
 
-The customer marketplace runs as a static site with built-in sample data. It does not require a live API or database.
+Dealora has three independently built Angular applications that share one API:
 
-After the GitHub Pages workflow is merged and Pages is enabled, visit:
+- Customer marketplace: `http://localhost:4200`
+- Admin portal: `http://localhost:4300`
+- Vendor portal: `http://localhost:4400`
+- Shared API: `http://localhost:5000`
 
-`https://amit020892.github.io/Dealora/`
+Production hosting should use separate domains such as `www.dealora.com`, `admin.dealora.com`, `partner.dealora.com` and `api.dealora.com`. These are proposed URLs, not deployed endpoints.
 
-Enable **Settings → Pages → Build and deployment → GitHub Actions**, then merge the demo change into `main` or run **Deploy demo site** manually. The workflow publishes a static customer catalogue without Netlify credentials or backend hosting.
+## Local Windows setup
 
-## Local full demo
+Requirements: .NET 10 SDK and Node.js 22+. Run `scripts/setup.ps1` or `scripts/setup.bat`. The scripts install missing prerequisites using `winget`, restore .NET packages and install npm dependencies. If winget is unavailable, install/update Microsoft App Installer and rerun setup.
 
-Requirements: .NET 10 SDK and Node.js 22+.
+Start the API, then start each application in a separate terminal:
 
-1. Run `scripts/setup.ps1` or `scripts/setup.bat`.
-2. Start the API with `scripts/run-api.ps1`.
-3. Start Angular with `scripts/run-web.ps1`.
-4. Open `http://localhost:4200`.
-5. Open **Admin** or **Vendor portal** from the top navigation.
+1. `scripts/run-api.ps1`
+2. `scripts/run-web.ps1`
+3. `scripts/run-admin.ps1`
+4. `scripts/run-partner.ps1`
 
-SQLite creates `src/backend/Dealora.Api/dealora.db` automatically and seeds a starter agent, vendor, categories and sample offers. The demo uses EF Core `EnsureCreated`; if you already ran an earlier schema version, stop the API and delete `src/backend/Dealora.Api/dealora.db` before restarting. This deletes only local demo data.
-
-The `scripts/run-web.ps1` / `.bat` helpers automatically configure `http://localhost:5000` as the API URL. If you start Angular manually, set `globalThis.DEALORA_API_URL = "http://localhost:5000";` in `src/web/dealora-customer/src/assets/config.js`. The API CORS allow-list defaults to localhost:4200.
+Matching `.bat` launchers are available. The API creates the SQLite database `src/backend/Dealora.Api/dealora.db` and seeds demo records. No database server is required. If an earlier demo database has an outdated schema, stop the API and delete that local database file to recreate it.
 
 ## Admin workflow
 
-The admin workspace uses a bearer token from a trusted JWT identity provider with the `Admin` role. It supports:
+Admin is a standalone Angular application, not a route inside the customer marketplace. Sign in using an Admin bearer token. Admin can:
 - Create and list agents.
-- Create vendors and assign an agent.
+- Onboard vendors and assign field agents.
 - Update vendor status (Pending, Approved, Suspended).
-- Create offers linked to a category and optional vendor.
-- Approve or reject offers submitted by vendors.
+- Create offers for Dealora or a selected vendor.
+- Review and approve/reject vendor-submitted offers.
 
 ## Vendor workflow
 
-The vendor workspace uses a bearer token with the `Vendor` role and a `vendor_id` claim containing the vendor record ID. Approved vendors can submit offers; submissions enter `PendingApproval` and are not visible to customers until an admin approves them.
+The Vendor portal is also a separate Angular application. Vendors can only register from an admin-issued invitation. Registration is validated asynchronously, then emailed to an administrator for manual approval. The vendor sees an awaiting-approval confirmation immediately after submission. Once approved, the vendor receives an email, can sign in with the password created during registration, and can submit offers. The API issues a short-lived Vendor JWT and scopes every request to its `vendor_id` claim. New offers are marked `PendingApproval` and are not visible to customers until an administrator approves them. See [Vendor onboarding](vendor-onboarding.md) for validation rules and SMTP configuration.
 
-## Authentication note
+## Customer workflow
 
-No shared demo credentials or production token-signing key are committed to the repository. Provision identities and role claims through a trusted identity provider, then paste the resulting access token into the relevant workspace. Configure `Authentication__Authority`, `Authentication__Audience` and `Cors__AllowedOrigins__0` for the API. Admin APIs require the Admin role; partner APIs require the Vendor role and enforce vendor ownership. Tokens are kept in page memory and are cleared on refresh.
+The public marketplace displays categories and active published offers. Its hero section includes a three-slide carousel that advances automatically every five seconds, with previous/next controls. The GitHub Pages preview is the customer application only; no admin or vendor UI is bundled into its navigation.
 
-## Important limitations
+## API and authentication configuration
 
-The GitHub Pages preview is the static customer catalogue only. Admin and vendor workspaces require a live API and configured authentication, so use them locally until the API and identity provider are deployed. Sample businesses, prices and imagery are illustrative, not live commercial offers.
+Local launchers set the API base URL to `http://localhost:5000`. For production hosting, set the `DEALORA_API_URL` environment variable for each static site build and configure the API CORS allow-list for all three exact HTTPS origins. Configure SMTP, admin/partner portal URLs and a dedicated `Authentication:VendorSigningKey` as described in [Vendor onboarding](vendor-onboarding.md). The API's Development-only demo login endpoint is not available in Production. Provision Admin and Vendor identities through a trusted identity provider; do not publish demo passwords or signing secrets.
+
+## Build and deployment
+
+From `src/web/dealora-customer` run `npm run build:customer`, `npm run build:admin`, `npm run build:partner` or `npm run build:all`. Each command writes to its own directory under `dist`. GitHub Actions builds and uploads all three artifacts. Use `netlify.toml`, `netlify.admin.toml` and `netlify.partner.toml` to configure three independent Netlify sites.
+
+## Demo limitations
+
+Checkout, payments, customer authentication, vouchers, QR redemption, commissions, settlements and production identity/hosting are not implemented yet. Sample business data and offer imagery are illustrative.

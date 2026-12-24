@@ -21,6 +21,8 @@ public sealed class Vendor
     public string Phone { get; set; } = "";
     public string City { get; set; } = "";
     public string Status { get; set; } = "Pending";
+    public string PasswordHash { get; set; } = "";
+    public bool ApprovalNotificationPending { get; set; }
     public Guid? AgentId { get; set; }
     public Agent? Agent { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;

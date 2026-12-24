@@ -1,6 +1,6 @@
 [build]
   base = "src/web/dealora-customer"
-  command = "npm install && npm run build"
+  command = "npm install && node scripts/write-api-config.mjs && npm run build:customer"
   publish = "dist/dealora-customer"
 
 [[redirects]]

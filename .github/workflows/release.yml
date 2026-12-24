@@ -26,15 +26,18 @@ jobs:
           node-version: 22
       - run: dotnet restore src/backend/Dealora.Api/Dealora.Api.csproj
       - run: dotnet publish src/backend/Dealora.Api/Dealora.Api.csproj -c Release -o release/api
-      - run: npm install && npm run build
+      - run: npm install && npm run build:all
         working-directory: src/web/dealora-customer
-      - name: Package customer web
+      - name: Package independent web applications
         run: |
-          OUTPUT_DIR="src/web/dealora-customer/dist/dealora-customer"
-          if [ -d "$OUTPUT_DIR/browser" ]; then OUTPUT_DIR="$OUTPUT_DIR/browser"; fi
-          test -f "$OUTPUT_DIR/index.html"
-          mkdir -p release/customer-web
-          cp -R "$OUTPUT_DIR/." release/customer-web/
+          set -e
+          for APP in customer admin partner; do
+            OUTPUT_DIR="src/web/dealora-customer/dist/dealora-$APP"
+            if [ -d "$OUTPUT_DIR/browser" ]; then OUTPUT_DIR="$OUTPUT_DIR/browser"; fi
+            test -f "$OUTPUT_DIR/index.html"
+            mkdir -p "release/$APP-web"
+            cp -R "$OUTPUT_DIR/." "release/$APP-web/"
+          done
       - run: cd release && zip -r ../dealora-release.zip .
       - uses: softprops/action-gh-release@v2
         with:

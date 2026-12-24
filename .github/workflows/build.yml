@@ -23,8 +23,8 @@ jobs:
         with:
           name: dealora-api
           path: artifacts/api
-  customer-web:
-    name: Build Angular customer app
+  web-portals:
+    name: Build customer, admin and vendor Angular portals
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,9 +33,24 @@ jobs:
           node-version: 22
       - run: npm install
         working-directory: src/web/dealora-customer
-      - run: npm run build
+      - name: Build customer marketplace
+        run: npm run build:customer
+        working-directory: src/web/dealora-customer
+      - name: Build admin portal
+        run: npm run build:admin
+        working-directory: src/web/dealora-customer
+      - name: Build vendor portal
+        run: npm run build:partner
         working-directory: src/web/dealora-customer
       - uses: actions/upload-artifact@v4
         with:
           name: dealora-customer-web
           path: src/web/dealora-customer/dist/dealora-customer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dealora-admin-web
+          path: src/web/dealora-customer/dist/dealora-admin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dealora-partner-web
+          path: src/web/dealora-customer/dist/dealora-partner

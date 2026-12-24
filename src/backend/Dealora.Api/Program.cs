@@ -3,6 +3,8 @@ using System.Security.Claims;
 using System.Text;
 using Dealora.Api.Data;
 using Dealora.Api.Endpoints;
+using Dealora.Api.Models;
+using Dealora.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -46,15 +48,34 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             options.RequireHttpsMetadata = true;
         }
     });
+builder.Services.AddAuthentication().AddJwtBearer("VendorBearer", options =>
+{
+    var signingKey = builder.Configuration["Authentication:VendorSigningKey"];
+    if (string.IsNullOrWhiteSpace(signingKey) && builder.Environment.IsDevelopment())
+        signingKey = builder.Configuration["Authentication:DemoSigningKey"];
+    if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
+        throw new InvalidOperationException("Configure Authentication:VendorSigningKey with at least 32 bytes.");
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true, ValidIssuer = "Dealora.Vendor",
+        ValidateAudience = true, ValidAudience = "Dealora.VendorPortal",
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+        RoleClaimType = ClaimTypes.Role,
+        ClockSkew = TimeSpan.FromMinutes(1)
+    };
+});
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Admin"));
-    options.AddPolicy("VendorOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Vendor"));
+    options.AddPolicy("VendorOnly", policy => policy.AddAuthenticationSchemes("VendorBearer").RequireAuthenticatedUser().RequireRole("Vendor"));
 });
+builder.Services.AddScoped<IDealoraEmailSender, SmtpDealoraEmailSender>();
+builder.Services.AddHostedService<VendorApplicationProcessor>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-    policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200"])
+    policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200", "http://localhost:4300", "http://localhost:4400"])
         .AllowAnyHeader()
         .AllowAnyMethod()));
 
@@ -117,13 +138,14 @@ app.MapGet("/api/v1/offers", async (DealoraDbContext db, string? category, strin
         {
             x.Id, x.Title, x.Description, x.MerchantName, CategoryName = x.Category.Name,
             CategorySlug = x.Category.Slug, x.Price, x.OriginalPrice, x.DiscountPercent,
-            x.ImageUrl, x.IsFeatured, x.EndsAt
+            x.ImageUrl, x.IsFeatured, x.EndsAt, Details = System.Text.Json.JsonSerializer.Deserialize<OfferDetails>(x.DetailsJson)
         }).ToList());
 });
 app.MapGet("/api/v1/admin/overview", (DealoraDbContext db) => Results.Ok(new { message = "Admin access granted.", agents = db.Agents.Count(), vendors = db.Vendors.Count(), offers = db.Offers.Count() }))
     .RequireAuthorization("AdminOnly");
 
 app.MapManagementEndpoints();
+app.MapVendorOnboardingEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -131,7 +153,10 @@ using (var scope = app.Services.CreateScope())
     // SQLite is the zero-install demo/development store. EnsureCreated creates its schema
     // from the current model; production SQL Server continues to use versioned migrations.
     if (db.Database.IsSqlite())
+    {
         await db.Database.EnsureCreatedAsync();
+        await EnsureSqliteVendorOnboardingSchemaAsync(db);
+    }
     else
         await db.Database.MigrateAsync();
 
@@ -139,5 +164,62 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+
+static async Task EnsureSqliteVendorOnboardingSchemaAsync(DealoraDbContext db)
+{
+    await db.Database.OpenConnectionAsync();
+    try
+    {
+        var connection = db.Database.GetDbConnection();
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA table_info('Vendors')";
+            await using var reader = await command.ExecuteReaderAsync();
+            var hasPasswordHash = false;
+            while (await reader.ReadAsync())
+                if (reader.GetString(1).Equals("PasswordHash", StringComparison.OrdinalIgnoreCase)) hasPasswordHash = true;
+            await reader.CloseAsync();
+            if (!hasPasswordHash)
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE Vendors ADD COLUMN PasswordHash TEXT NOT NULL DEFAULT ''");
+            command.CommandText = "PRAGMA table_info('Vendors')";
+            await using var secondReader = await command.ExecuteReaderAsync();
+            var hasNotificationFlag = false;
+            while (await secondReader.ReadAsync())
+                if (secondReader.GetString(1).Equals("ApprovalNotificationPending", StringComparison.OrdinalIgnoreCase)) hasNotificationFlag = true;
+            await secondReader.CloseAsync();
+            if (!hasNotificationFlag)
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE Vendors ADD COLUMN ApprovalNotificationPending INTEGER NOT NULL DEFAULT 0");
+        }
+        await using (var offerCommand = db.Database.GetDbConnection().CreateCommand())
+        {
+            offerCommand.CommandText = "PRAGMA table_info('Offers')";
+            await using var offerReader = await offerCommand.ExecuteReaderAsync();
+            var hasDetailsJson = false;
+            while (await offerReader.ReadAsync())
+                if (offerReader.GetString(1).Equals("DetailsJson", StringComparison.OrdinalIgnoreCase)) hasDetailsJson = true;
+            await offerReader.CloseAsync();
+            if (!hasDetailsJson)
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE Offers ADD COLUMN DetailsJson TEXT NOT NULL DEFAULT '{}'");
+        }
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS VendorInvitations (
+                Id TEXT NOT NULL PRIMARY KEY, Email TEXT NOT NULL, TokenHash TEXT NOT NULL,
+                InvitedBy TEXT NOT NULL, CreatedAt TEXT NOT NULL, ExpiresAt TEXT NOT NULL, ConsumedAt TEXT NULL
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_VendorInvitations_TokenHash ON VendorInvitations(TokenHash);
+            CREATE INDEX IF NOT EXISTS IX_VendorInvitations_Email_ConsumedAt ON VendorInvitations(Email, ConsumedAt);
+            CREATE TABLE IF NOT EXISTS VendorApplications (
+                Id TEXT NOT NULL PRIMARY KEY, BusinessName TEXT NOT NULL, ContactName TEXT NOT NULL,
+                Email TEXT NOT NULL, Phone TEXT NOT NULL, City TEXT NOT NULL, PasswordHash TEXT NOT NULL,
+                Status TEXT NOT NULL, ValidationNotes TEXT NOT NULL, ApprovalTokenHash TEXT NOT NULL,
+                CreatedAt TEXT NOT NULL, ValidatedAt TEXT NULL, ReviewedAt TEXT NULL, ApprovalTokenExpiresAt TEXT NULL
+            );
+            CREATE INDEX IF NOT EXISTS IX_VendorApplications_Email ON VendorApplications(Email);
+            CREATE INDEX IF NOT EXISTS IX_VendorApplications_ApprovalTokenHash ON VendorApplications(ApprovalTokenHash);
+            """);
+    }
+    finally { await db.Database.CloseConnectionAsync(); }
+}
 
 public sealed record DemoLoginRequest(string Email, string Password);
