@@ -20,7 +20,7 @@ Requirements: .NET 10 SDK and Node.js 22+.
 4. Open `http://localhost:4200`.
 5. Open **Admin** or **Vendor portal** from the top navigation.
 
-SQLite creates `src/backend/Dealora.Api/dealora.db` automatically and seeds a starter agent, vendor, categories and sample offers.
+SQLite creates `src/backend/Dealora.Api/dealora.db` automatically and seeds a starter agent, vendor, categories and sample offers. The demo uses EF Core `EnsureCreated`; if you already ran an earlier schema version, stop the API and delete `src/backend/Dealora.Api/dealora.db` before restarting. This deletes only local demo data.
 
 Set `globalThis.DEALORA_API_URL = "http://localhost:5000";` in `src/web/dealora-customer/src/assets/config.js` to connect the browser to the API. The API CORS allow-list defaults to localhost:4200.
 
@@ -39,7 +39,7 @@ The vendor workspace uses a bearer token with the `Vendor` role and a `vendor_id
 
 ## Authentication note
 
-No shared demo credentials or production token-signing key are committed to the repository. Provision identities and role claims through a trusted identity provider, then paste the resulting access token into the relevant workspace. Admin APIs require the Admin role; partner APIs require the Vendor role and enforce vendor ownership.
+No shared demo credentials or production token-signing key are committed to the repository. Provision identities and role claims through a trusted identity provider, then paste the resulting access token into the relevant workspace. Configure `Authentication__Authority`, `Authentication__Audience` and `Cors__AllowedOrigins__0` for the API. Admin APIs require the Admin role; partner APIs require the Vendor role and enforce vendor ownership. Tokens are kept in page memory and are cleared on refresh.
 
 ## Important limitations
 
