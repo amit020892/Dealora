@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "start": "ng serve --host 0.0.0.0",
+    "start": "npm run start:customer",
     "build": "ng build",
     "start:customer": "ng serve dealora-customer --host 0.0.0.0 --port 4200",
     "start:admin": "ng serve dealora-admin --host 0.0.0.0 --port 4300",
