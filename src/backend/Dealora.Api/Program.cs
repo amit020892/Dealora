@@ -71,8 +71,10 @@ app.MapGet("/api/v1/offers", async (DealoraDbContext db, string? category, strin
             x.ImageUrl, x.IsFeatured, x.EndsAt
         }).ToList());
 });
-app.MapGet("/api/v1/admin/overview", () => Results.Ok(new { message = "Admin access granted." }))
+app.MapGet("/api/v1/admin/overview", (DealoraDbContext db) => Results.Ok(new { message = "Admin access granted.", agents = db.Agents.Count(), vendors = db.Vendors.Count(), offers = db.Offers.Count() }))
     .RequireAuthorization("AdminOnly");
+
+app.MapManagementEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
