@@ -1,27 +1,30 @@
 # Architecture overview
 
-Dealora is a modular-monolith demo:
+Dealora is a modular monolith with three independently built Angular applications and one shared ASP.NET Core API.
 
-- **Web:** Angular single-page application with customer catalogue, admin console and vendor workspace.
+- **Customer marketplace:** public offer discovery and category browsing.
+- **Admin portal:** separate URL and build; creates agents/vendors/offers and moderates submissions.
+- **Vendor portal:** separate URL and build; allows an approved vendor to submit offers and track review status.
 - **API:** ASP.NET Core on .NET 10 using minimal APIs.
 - **Persistence:** EF Core with SQLite for local/demo use; SQL Server or PostgreSQL can be introduced later with provider-specific migrations.
 - **Authorization:** JWT bearer authentication; admin operations require the Admin role and vendor operations require the Vendor role plus a vendor ownership claim.
 
-## Request flow
+## Deployment topology
 
 ```text
-Customer / Admin / Vendor browser
-             |
-        Angular SPA
-             |
-      ASP.NET Core API
-        /          \
- Public reads    Protected workspaces
-        \          /
-          EF Core
-             |
-       SQLite file
+www.dealora.com       admin.dealora.com       partner.dealora.com
+Customer Angular      Admin Angular            Vendor Angular
+       \                    |                       /
+        \                   |                      /
+                  api.dealora.com
+                ASP.NET Core .NET 10
+                         |
+                       EF Core
+                         |
+                  SQLite / SQL Server
 ```
+
+The hostnames are proposed examples. Each Angular application has its own build output and can be hosted independently. All three call the same API.
 
 ## API routes
 
@@ -42,7 +45,7 @@ Customer / Admin / Vendor browser
 1. Admin creates an agent.
 2. Admin onboards a vendor and optionally assigns the agent.
 3. Admin can create a draft or published offer for a vendor.
-4. An approved vendor submits offers from the partner workspace.
+4. An approved vendor submits offers from the separate partner portal.
 5. Vendor submissions enter PendingApproval and remain hidden from the customer catalogue.
 6. Admin approves or rejects the submission. Only published active offers are returned to customers.
 
