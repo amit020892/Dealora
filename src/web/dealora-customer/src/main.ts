@@ -35,9 +35,16 @@ const demoOffers:Offer[]=[
 <h4 *ngIf="d.subtitle">{{d.subtitle}}</h4><div *ngIf="d.highlights"><b>Highlights</b><p>{{d.highlights}}</p></div>
 <div *ngIf="d.aboutDeal"><b>About this deal</b><p>{{d.aboutDeal}}</p></div><div *ngIf="d.whatsIncluded"><b>What's included</b><p>{{d.whatsIncluded}}</p></div><div *ngIf="d.whatsExcluded"><b>Not included</b><p>{{d.whatsExcluded}}</p></div>
 <div *ngIf="d.redemptionInstructions"><b>How to redeem</b><p>{{d.redemptionInstructions}}</p></div><div *ngIf="d.validDays||d.validHours"><b>Valid when</b><p>{{d.validDays}} {{d.validHours}}</p></div>
-<div *ngIf="d.voucherValidity"><b>Voucher validity</b><p>{{d.voucherValidity}}</p></div><div *ngIf="d.finePrint"><b>Fine print</b><p>{{d.finePrint}}</p></div>
+<div *ngIf="d.voucherValidity"><b>Voucher validity</b><p>{{d.voucherValidity}}</p></div>
+<div *ngIf="d.bookingRequired||d.bookingUrl||d.bookingPhone"><b>Booking</b><p>Booking {{d.bookingRequired}} · {{d.bookingPhone}}</p><a *ngIf="d.bookingUrl" [href]="d.bookingUrl" target="_blank" rel="noopener">Book with merchant</a></div>
+<div *ngIf="d.advanceNotice||d.serviceDuration||d.ageRestriction||d.guestLimit"><b>Before you go</b><p>{{d.advanceNotice}} · {{d.serviceDuration}} · {{d.ageRestriction}} · {{d.guestLimit}}</p></div>
+<div *ngIf="d.purchaseLimit||d.totalVoucherLimit||d.dailyCapacity"><b>Availability limits</b><p>{{d.purchaseLimit}} · {{d.totalVoucherLimit}} · {{d.dailyCapacity}}</p></div>
+<div *ngIf="d.optionTiers"><b>Available options</b><p>{{d.optionTiers}}</p></div>
+<div *ngIf="d.finePrint"><b>Fine print</b><p>{{d.finePrint}}</p></div>
 <div *ngIf="d.cancellationPolicy"><b>Cancellation</b><p>{{d.cancellationPolicy}}</p></div><div *ngIf="d.refundPolicy"><b>Refund policy</b><p>{{d.refundPolicy}}</p></div>
-<div *ngIf="d.address"><b>Redemption location</b><p>{{d.locationName}} · {{d.address}} {{d.pincode}}</p><a *ngIf="d.googleMapsUrl" [href]="d.googleMapsUrl" target="_blank" rel="noopener">View map</a></div>
+<div *ngIf="d.shippingDetails"><b>Delivery & shipping</b><p>{{d.shippingDetails}}</p></div>
+<div *ngIf="d.address"><b>Redemption location</b><p>{{d.locationName}} · {{d.address}} {{d.landmark}} {{d.pincode}}</p><a *ngIf="d.googleMapsUrl" [href]="d.googleMapsUrl" target="_blank" rel="noopener">View map</a></div>
+<div *ngIf="d.additionalLocations"><b>Other locations</b><p>{{d.additionalLocations}}</p></div>
 </section></div></article></div><p *ngIf="loading" class="muted">Finding lovely deals for you…</p></section></main>
 
  <main *ngIf="isAdmin" class="workspace"><div class="workspace-head"><div><span class="eyebrow">DEALORA OPERATIONS</span><h1>Admin workspace</h1><p>Manage your field team, business partners and marketplace offers.</p></div><span class="workspace-pill">ADMIN CONSOLE</span></div>
