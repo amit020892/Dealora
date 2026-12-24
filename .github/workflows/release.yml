@@ -28,7 +28,13 @@ jobs:
       - run: dotnet publish src/backend/Dealora.Api/Dealora.Api.csproj -c Release -o release/api
       - run: npm install && npm run build
         working-directory: src/web/dealora-customer
-      - run: mkdir -p release/customer-web && cp -R src/web/dealora-customer/dist/dealora-customer/browser/. release/customer-web/
+      - name: Package customer web
+        run: |
+          OUTPUT_DIR="src/web/dealora-customer/dist/dealora-customer"
+          if [ -d "$OUTPUT_DIR/browser" ]; then OUTPUT_DIR="$OUTPUT_DIR/browser"; fi
+          test -f "$OUTPUT_DIR/index.html"
+          mkdir -p release/customer-web
+          cp -R "$OUTPUT_DIR/." release/customer-web/
       - run: cd release && zip -r ../dealora-release.zip .
       - uses: softprops/action-gh-release@v2
         with:

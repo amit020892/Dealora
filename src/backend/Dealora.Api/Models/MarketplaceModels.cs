@@ -18,12 +18,15 @@ public sealed class Offer
  public required string MerchantName { get; set; }
  public Guid CategoryId { get; set; }
  public Category Category { get; set; } = null!;
+ public Guid? VendorId { get; set; }
+ public Vendor? Vendor { get; set; }
  public decimal Price { get; set; }
  public decimal OriginalPrice { get; set; }
  public int DiscountPercent { get; set; }
  public string ImageUrl { get; set; } = "";
  public bool IsFeatured { get; set; }
  public bool IsPublished { get; set; } = true;
+ public string Status { get; set; } = "Published";
  public DateTimeOffset StartsAt { get; set; }
  public DateTimeOffset EndsAt { get; set; }
 }

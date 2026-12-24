@@ -1,22 +1,143 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 using Dealora.Api.Data;
+using Dealora.Api.Endpoints;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-var builder=WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<DealoraDbContext>(o=>o.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>{o.Authority=builder.Configuration["Authentication:Authority"];o.Audience=builder.Configuration["Authentication:Audience"];o.RequireHttpsMetadata=!builder.Environment.IsDevelopment();});
-builder.Services.AddAuthorization(o=>o.AddPolicy("AdminOnly",p=>p.RequireAuthenticatedUser().RequireRole("Admin")));
-builder.Services.AddEndpointsApiExplorer(); builder.Services.AddSwaggerGen();
-builder.Services.AddCors(o=>o.AddDefaultPolicy(p=>p.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()??["http://localhost:4200"]).AllowAnyHeader().AllowAnyMethod()));
-var app=builder.Build();
-app.UseSwagger();app.UseSwaggerUI();app.UseCors();app.UseAuthentication();app.UseAuthorization();
-app.MapGet("/api/v1/health",()=>Results.Ok(new{status="ok",service="Dealora.Api"}));
-app.MapGet("/api/v1/categories",async(DealoraDbContext db)=>Results.Ok(await db.Categories.AsNoTracking().Where(x=>x.IsActive).OrderBy(x=>x.DisplayOrder).Select(x=>new{x.Id,x.Name,x.Slug,x.Description,x.Icon}).ToListAsync()));
-app.MapGet("/api/v1/offers",async(DealoraDbContext db,string? category,string? search)=>{
- var q=db.Offers.AsNoTracking().Include(x=>x.Category).Where(x=>x.IsPublished&&x.StartsAt<=DateTimeOffset.UtcNow&&x.EndsAt>DateTimeOffset.UtcNow);
- if(!string.IsNullOrWhiteSpace(category))q=q.Where(x=>x.Category.Slug==category);
- if(!string.IsNullOrWhiteSpace(search))q=q.Where(x=>x.Title.Contains(search)||x.Description.Contains(search));
- return Results.Ok(await q.OrderByDescending(x=>x.IsFeatured).ThenBy(x=>x.EndsAt).Select(x=>new{x.Id,x.Title,x.Description,x.MerchantName,CategoryName=x.Category.Name,CategorySlug=x.Category.Slug,x.Price,x.OriginalPrice,x.DiscountPercent,x.ImageUrl,x.IsFeatured,x.EndsAt}).ToListAsync());
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var databaseProvider = builder.Configuration["Database:Provider"] ?? "Sqlite";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+
+builder.Services.AddDbContext<DealoraDbContext>(options =>
+{
+    if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+        options.UseSqlite(connectionString);
+    else if (databaseProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+        options.UseSqlServer(connectionString);
+    else
+        throw new InvalidOperationException($"Unsupported database provider '{databaseProvider}'. Use Sqlite or SqlServer.");
 });
-app.MapGet("/api/v1/admin/overview",()=>Results.Ok(new{message="Admin access granted."})).RequireAuthorization("AdminOnly");
-using(var scope=app.Services.CreateScope()){var db=scope.ServiceProvider.GetRequiredService<DealoraDbContext>();await db.Database.MigrateAsync();await DealoraSeed.InitializeAsync(db);}
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var demoKey = builder.Configuration["Authentication:DemoSigningKey"];
+        if (builder.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(demoKey))
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(demoKey)),
+                RoleClaimType = ClaimTypes.Role,
+                ClockSkew = TimeSpan.FromMinutes(1)
+            };
+        }
+        else
+        {
+            options.Authority = builder.Configuration["Authentication:Authority"];
+            options.Audience = builder.Configuration["Authentication:Audience"];
+            options.RequireHttpsMetadata = true;
+        }
+    });
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Admin"));
+    options.AddPolicy("VendorOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Vendor"));
+});
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200"])
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
+var app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapPost("/api/v1/demo/login", async (DemoLoginRequest request, DealoraDbContext db) =>
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var role = string.Empty;
+        string? vendorId = null;
+        var valid = email == "admin@dealora.demo"
+            && request.Password == app.Configuration["DemoAuth:AdminPassword"];
+        if (valid) role = "Admin";
+        else
+        {
+            var vendor = await db.Vendors.SingleOrDefaultAsync(x => x.Email == email && x.Status == "Approved");
+            valid = vendor is not null && email == "hello@urbantable.demo"
+                && request.Password == app.Configuration["DemoAuth:VendorPassword"];
+            if (valid) { role = "Vendor"; vendorId = vendor!.Id.ToString(); }
+        }
+        if (!valid) return Results.Unauthorized();
+        var key = app.Configuration["Authentication:DemoSigningKey"]!;
+        var claims = new List<Claim> { new(JwtRegisteredClaimNames.Sub, email), new(ClaimTypes.Name, email), new(ClaimTypes.Role, role) };
+        if (vendorId is not null) claims.Add(new Claim("vendor_id", vendorId));
+        var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
+        var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
+        var expires = DateTime.UtcNow.AddHours(2);
+        var jwt = new JwtSecurityToken(issuer: "Dealora.LocalDemo", claims: claims, expires: expires, signingCredentials: credentials);
+        return Results.Ok(new { accessToken = new JwtSecurityTokenHandler().WriteToken(jwt), expiresAt = expires, role });
+    });
+}
+
+app.MapGet("/api/v1/health", () => Results.Ok(new { status = "ok", service = "Dealora.Api", database = databaseProvider }));
+app.MapGet("/api/v1/categories", async (DealoraDbContext db) =>
+    Results.Ok(await db.Categories.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.DisplayOrder)
+        .Select(x => new { x.Id, x.Name, x.Slug, x.Description, x.Icon }).ToListAsync()));
+app.MapGet("/api/v1/offers", async (DealoraDbContext db, string? category, string? search) =>
+{
+    // Keep DateTimeOffset comparisons in memory for SQLite provider compatibility.
+    // The demo catalogue is intentionally small; move these predicates back to SQL
+    // when the production provider and indexing strategy are finalized.
+    var now = DateTimeOffset.UtcNow;
+    var offers = await db.Offers.AsNoTracking().Include(x => x.Category).ToListAsync();
+    var query = offers.Where(x => x.IsPublished && x.StartsAt <= now && x.EndsAt > now);
+    if (!string.IsNullOrWhiteSpace(category))
+        query = query.Where(x => x.Category.Slug == category);
+    if (!string.IsNullOrWhiteSpace(search))
+        query = query.Where(x => x.Title.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || x.Description.Contains(search, StringComparison.OrdinalIgnoreCase));
+    return Results.Ok(query.OrderByDescending(x => x.IsFeatured).ThenBy(x => x.EndsAt)
+        .Select(x => new
+        {
+            x.Id, x.Title, x.Description, x.MerchantName, CategoryName = x.Category.Name,
+            CategorySlug = x.Category.Slug, x.Price, x.OriginalPrice, x.DiscountPercent,
+            x.ImageUrl, x.IsFeatured, x.EndsAt
+        }).ToList());
+});
+app.MapGet("/api/v1/admin/overview", (DealoraDbContext db) => Results.Ok(new { message = "Admin access granted.", agents = db.Agents.Count(), vendors = db.Vendors.Count(), offers = db.Offers.Count() }))
+    .RequireAuthorization("AdminOnly");
+
+app.MapManagementEndpoints();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<DealoraDbContext>();
+    // SQLite is the zero-install demo/development store. EnsureCreated creates its schema
+    // from the current model; production SQL Server continues to use versioned migrations.
+    if (db.Database.IsSqlite())
+        await db.Database.EnsureCreatedAsync();
+    else
+        await db.Database.MigrateAsync();
+
+    await DealoraSeed.InitializeAsync(db);
+}
+
 app.Run();
+
+public sealed record DemoLoginRequest(string Email, string Password);
