@@ -1,9 +1,9 @@
 # Access control baseline
 
-- **Customer:** anonymous reads only for published categories and active offers. Checkout, profile and voucher actions require authenticated customer identity.
-- **Partner:** authenticated users linked to an approved vendor. All offer writes are scoped to that vendor.
-- **Admin:** no anonymous access and no public admin registration. Admin API routes require authentication and the Admin role. Provision admin identities out-of-band; never grant roles from public registration.
+- **Customer:** anonymous reads only for active categories and published offers. Profile, checkout and voucher actions will require customer identity.
+- **Admin:** agent, vendor, offer and moderation APIs require an authenticated JWT with the `Admin` role. There is no public admin registration.
+- **Vendor:** partner APIs require an authenticated JWT with the `Vendor` role and a `vendor_id` claim matching the vendor record. Vendor offer queries and submissions are scoped to that vendor. Only Approved vendors can submit offers.
 
-UI route guards are usability controls, not security boundaries. Enforce authorization in API endpoints and application services. Audit privileged changes, use MFA at the identity provider, rotate secrets and apply least privilege.
+The Angular workspaces accept a bearer token issued by a trusted identity provider. The repository intentionally contains no shared demo passwords, role-granting public registration endpoint or signing secret. Configure JWT authority and audience in API settings/environment variables and provision roles out-of-band.
 
-The starter API uses JWT bearer authentication and role claims. Configure a trusted issuer and audience before deploying protected operations.
+UI visibility and route selection are usability features, not security boundaries. Enforce authorization in the API. Before production, add MFA, audit records for privileged changes, token lifetime/rotation policies, rate limiting and least-privilege operations.
