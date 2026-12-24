@@ -182,6 +182,14 @@ static async Task EnsureSqliteVendorOnboardingSchemaAsync(DealoraDbContext db)
             await reader.CloseAsync();
             if (!hasPasswordHash)
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE Vendors ADD COLUMN PasswordHash TEXT NOT NULL DEFAULT ''");
+            command.CommandText = "PRAGMA table_info('Vendors')";
+            await using var secondReader = await command.ExecuteReaderAsync();
+            var hasNotificationFlag = false;
+            while (await secondReader.ReadAsync())
+                if (secondReader.GetString(1).Equals("ApprovalNotificationPending", StringComparison.OrdinalIgnoreCase)) hasNotificationFlag = true;
+            await secondReader.CloseAsync();
+            if (!hasNotificationFlag)
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE Vendors ADD COLUMN ApprovalNotificationPending INTEGER NOT NULL DEFAULT 0");
         }
         await db.Database.ExecuteSqlRawAsync("""
             CREATE TABLE IF NOT EXISTS VendorInvitations (
