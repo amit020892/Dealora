@@ -26,13 +26,17 @@ jobs:
           node-version: 22
       - run: dotnet restore src/backend/Dealora.Api/Dealora.Api.csproj
       - run: dotnet publish src/backend/Dealora.Api/Dealora.Api.csproj -c Release -o release/api
-      - run: npm install && npm run build:all
+      - run: npm install && npm run build
         working-directory: src/web/dealora-customer
+      - run: npm install && npm run build
+        working-directory: src/web/dealora-admin
+      - run: npm install && npm run build
+        working-directory: src/web/dealora-partner
       - name: Package independent web applications
         run: |
           set -e
           for APP in customer admin partner; do
-            OUTPUT_DIR="src/web/dealora-customer/dist/dealora-$APP"
+            OUTPUT_DIR="src/web/dealora-$APP/dist/dealora-$APP"
             if [ -d "$OUTPUT_DIR/browser" ]; then OUTPUT_DIR="$OUTPUT_DIR/browser"; fi
             test -f "$OUTPUT_DIR/index.html"
             mkdir -p "release/$APP-web"
