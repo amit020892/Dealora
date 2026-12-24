@@ -53,6 +53,20 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
         var items = await db.VendorApplications
             .Where(x => x.Status == "PendingValidation" || x.Status == "ValidatedAwaitingNotification")
             .OrderBy(x => x.CreatedAt).Take(20).ToListAsync(ct);
+        var approvedVendors = await db.Vendors.Where(x => x.ApprovalNotificationPending).Take(20).ToListAsync(ct);
+        foreach (var vendor in approvedVendors)
+        {
+            try
+            {
+                var partnerUrl = configuration["PortalUrls:Partner"] ?? "http://localhost:4400";
+                await email.SendAsync(vendor.Email, "Your Dealora vendor account is approved",
+                    $"<h2>Welcome to Dealora</h2><p>Your vendor account for <b>{WebUtility.HtmlEncode(vendor.BusinessName)}</b> has been approved.</p><p>You can now sign in and create offers: <a href=\"{WebUtility.HtmlEncode(partnerUrl)}\">{WebUtility.HtmlEncode(partnerUrl)}</a></p>", ct);
+                vendor.ApprovalNotificationPending = false;
+                await db.SaveChangesAsync(ct);
+            }
+            catch (Exception ex) { logger.LogWarning(ex, "Could not send vendor approval notice for {VendorId}; it will be retried.", vendor.Id); }
+        }
+
         foreach (var item in items)
         {
             if (item.Status == "PendingValidation")
