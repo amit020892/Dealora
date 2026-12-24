@@ -23,6 +23,7 @@ public sealed class VendorApplication
     public string Status { get; set; } = "PendingValidation";
     public string ValidationNotes { get; set; } = "";
     public string ApprovalTokenHash { get; set; } = "";
+    public DateTimeOffset? ApprovalTokenExpiresAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? ValidatedAt { get; set; }
     public DateTimeOffset? ReviewedAt { get; set; }
