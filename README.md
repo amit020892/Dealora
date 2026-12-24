@@ -2,19 +2,35 @@
 
 **Discover Deals. Unlock Experiences.**
 
-Multi-vendor offers marketplace. Initial customer experience: public browsing of published offers and categories. Customer purchase actions will require customer authentication; partner operations require an approved vendor account; admin console and APIs require authenticated Admin role access.
+Dealora is a multi-vendor offers marketplace. The current demo includes a customer-facing offers catalogue, categories, sample merchants and a .NET API backed by a local SQLite database.
 
-## Structure
+## See the demo
+
+The customer site can run without SQL Server, PostgreSQL, cloud hosting or API credentials. It includes a small built-in demo catalogue and can be published as a static GitHub Pages site.
+
+## Run locally
+
+Requirements: .NET 10 SDK and Node.js 22 or later.
+
+1. Run `scripts/setup.ps1` (Windows PowerShell) or `scripts/setup.bat`.
+2. Run `scripts/run-api.ps1` in one terminal.
+3. Run `scripts/run-web.ps1` in another terminal.
+4. Open the Angular URL printed by the web command (normally http://localhost:4200).
+
+The API creates `src/backend/Dealora.Api/dealora.db` automatically on first run and seeds sample categories/offers. No database server is required.
+
+To use the API from the web app, change `src/web/dealora-customer/src/assets/config.js` to set `globalThis.DEALORA_API_URL = "http://localhost:5000";`. Leave it empty to use the static demo data.
+
+## Repository map
+
 - `src/backend/Dealora.Api` — ASP.NET Core .NET 10 API and EF Core.
 - `src/web/dealora-customer` — Angular customer marketplace.
-- `docs` — architecture, security and database decisions.
-- `scripts` — PowerShell and BAT helpers.
-- `.github/workflows` — CI.
+- `docs` — short setup, demo and architecture notes.
+- `scripts` — Windows setup and run helpers.
+- `.github/workflows` — build, release, Netlify and GitHub Pages automation.
 
-## Database
-SQL Server is the initial relational system of record. PostgreSQL is a credible alternative and can be evaluated before production; EF Core migrations are provider-specific. Cosmos DB is not selected as the primary store because orders, payments, vouchers, redemption and settlements need relational constraints and transactional workflows. See `docs/architecture/decisions/0001-database-selection.md`.
+## Current scope
 
-## Local setup
-Requirements: .NET 10 SDK, Node.js LTS/npm and SQL Server. Run `scripts/setup.ps1` or `scripts/setup.bat`; start API with `scripts/run-api.ps1` / `.bat`, web with `scripts/run-web.ps1` / `.bat`, and apply migrations with `scripts/migrate.ps1` / `.bat`. Set `ConnectionStrings__DefaultConnection`; never commit credentials.
+This is an early demo, not a production marketplace. Customer sign-in, checkout/payments, vendor onboarding, offer administration, voucher redemption and settlement workflows are not implemented yet. Admin API access remains protected by the Admin role; configure a trusted JWT issuer/audience before exposing protected endpoints.
 
-The API seeds starter categories and offers. Admin routes are protected server-side by the Admin role. Configure a trusted JWT issuer/audience before using protected endpoints in a deployed environment.
+See [Demo guide](docs/demo.md) and [Architecture overview](docs/architecture/overview.md).
