@@ -39,5 +39,7 @@
   "category.travel": "Travel & Stays",
   "category.fitness": "Fitness",
   "category.home": "Home & Living",
-  "category.learning": "Learning"
+  "category.learning": "Learning",
+  "currency.updated": "Updated",
+  "currency.ratesBy": "Rates by ExchangeRate-API"
 }
