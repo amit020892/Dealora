@@ -1,0 +1,9 @@
+[build]
+  base = "src/web/dealora-customer"
+  command = "npm install && node scripts/write-api-config.mjs && npm run build:partner"
+  publish = "dist/dealora-partner"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
