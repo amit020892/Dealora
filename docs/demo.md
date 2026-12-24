@@ -47,23 +47,12 @@ Local launchers set the API base URL to `http://localhost:5000`. For production 
 
 ## Build and deployment
 
-From `src/web/dealora-customer` run `npm run build:customer`, `npm run build:admin`, `npm run build:partner` or `npm run build:all`. Each command writes to its own directory under `dist`. GitHub Actions builds and uploads all three artifacts. Use `netlify.toml`, `netlify.admin.toml` and `netlify.partner.toml` to configure three independent Netlify sites.
+Each application has its own Angular workspace and must be built from its own folder:
 
-## Demo limitations
+- Customer: `cd src/web/dealora-customer && npm install && npm run build`
+- Admin: `cd src/web/dealora-admin && npm install && npm run build`
+- Vendor: `cd src/web/dealora-partner && npm install && npm run build`
 
-Checkout, payments, customer authentication, vouchers, QR redemption, commissions, settlements and production identity/hosting are not implemented yet. Sample business data and offer imagery are illustrative.
+The outputs are `dist/dealora-customer`, `dist/dealora-admin` and `dist/dealora-partner` inside their respective application folders. Use `scripts/build-i18n.ps1 -Sync` or `scripts/build-i18n.bat` to synchronize/validate customer translation keys and build all three applications.
 
-
-## Customer shopping journey (demo)
-
-The customer marketplace includes a complete front-end demonstration flow:
-
-1. Browse offers across Food & Dining, Beauty & Wellness, Shopping, Experiences, Travel & Stays, Fitness, Home & Living, and Learning.
-2. Open an offer detail page to review highlights, inclusions/exclusions, voucher validity, redemption/claim instructions, booking guidance, location, limits, cancellation/refund notes and fine print.
-3. Add offers from offer cards, detail pages, or the similar-offers carousel. Review quantities, remove items and see cart totals/savings.
-4. Enter customer contact details and choose a demo payment method.
-5. Complete the simulated payment and view an order confirmation with demo voucher claim codes.
-
-The cart is stored in browser local storage for this demo. Checkout and payment are simulated in the customer UI: no order is persisted by the API, no payment gateway is connected, no real charge is made, and the demo claim codes are not redeemable merchant vouchers. Do not enter real card or bank details. Production checkout requires customer authentication, server-side order/price validation, inventory reservation, payment-provider integration, verified payment webhooks, durable order/voucher records, refunds and merchant redemption validation.
-
-The API startup seed adds four extra sample categories and offers idempotently for local/demo databases. Existing categories and offers are retained.
+GitHub Actions builds and uploads three separate artifacts. GitHub Pages contains only the customer preview. Netlify deployment remains manual-only; the customer, admin and vendor sites each have their own Netlify configuration.
