@@ -30,7 +30,7 @@ public static class DealoraSeed
   var experiences=new Category{Name="Experiences",Slug="experiences",Description="Make memories with something new",Icon="ticket",DisplayOrder=4};
   db.Categories.AddRange(food,wellness,shopping,experiences);
   var agent=new Agent{FullName="Aarav Sharma",Email="aarav@dealora.demo",Phone="+91 98765 01010",Region="Patna"};
-  var vendor=new Vendor{BusinessName="The Urban Table",ContactName="Riya Verma",Email="hello@urbantable.demo",Phone="+91 98765 02020",City="Patna",Status="Approved",Agent=agent};
+  var vendor=new Vendor{BusinessName="The Urban Table",ContactName="Riya Verma",Email="hello@urbantable.demo",Phone="+91 98765 02020",City="Patna",Status="Approved",PasswordHash=Dealora.Api.Endpoints.VendorOnboardingEndpoints.HashPassword("DealoraDemo!2026"),Agent=agent};
   db.Agents.Add(agent); db.Vendors.Add(vendor);
   var start=DateTimeOffset.UtcNow.AddDays(-1); var end=DateTimeOffset.UtcNow.AddDays(30);
   db.Offers.AddRange(
