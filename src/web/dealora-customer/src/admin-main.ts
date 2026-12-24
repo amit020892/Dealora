@@ -8,7 +8,8 @@ declare global { var DEALORA_API_URL: string | undefined; }
 type Agent={id:string;fullName:string;email:string;phone:string;region:string;vendorCount:number};
 type Vendor={id:string;businessName:string;contactName:string;email:string;phone:string;city:string;status:string;agentId?:string;agentName?:string};
 type Category={id:string;name:string};
-type Offer={id:string;title:string;description:string;categoryName:string;vendorName:string;price:number;originalPrice:number;status:string;isFeatured:boolean};\ntype VendorApplication={id:string;businessName:string;contactName:string;email:string;phone:string;city:string;status:string;validationNotes:string;};
+type Offer={id:string;title:string;description:string;categoryName:string;vendorName:string;price:number;originalPrice:number;status:string;isFeatured:boolean};
+type VendorApplication={id:string;businessName:string;contactName:string;email:string;phone:string;city:string;status:string;validationNotes:string;};
 @Component({selector:'dealora-admin',standalone:true,imports:[CommonModule,FormsModule],template:`
 <div class="shell">
  <aside class="sidebar"><a class="logo" href="#"><span>D</span> dealora</a><div class="side-label">WORKSPACE</div><a class="nav active">▦ &nbsp; Overview</a><a class="nav" href="#agents">♙ &nbsp; Agents</a><a class="nav" href="#vendors">♧ &nbsp; Vendors</a><a class="nav" href="#offers">◇ &nbsp; Offers</a><div class="sidebar-foot">DEALORA OPERATIONS<br><small>Secure administration</small></div></aside>
