@@ -20,11 +20,6 @@ public static class ManagementEndpoints
    var item=await db.Agents.FindAsync(id); if(item is null)return Results.NotFound(); item.FullName=input.FullName.Trim();item.Email=input.Email.Trim().ToLowerInvariant();item.Phone=input.Phone??"";item.Region=input.Region??"";item.IsActive=input.IsActive;await db.SaveChangesAsync();return Results.Ok(item);
   });
   admin.MapGet("/vendors", async (DealoraDbContext db) => Results.Ok(await db.Vendors.AsNoTracking().Include(x=>x.Agent).OrderBy(x=>x.BusinessName).Select(x=>new{x.Id,x.BusinessName,x.ContactName,x.Email,x.Phone,x.City,x.Status,x.AgentId,AgentName=x.Agent==null?null:x.Agent.FullName,x.CreatedAt}).ToListAsync()));
-  admin.MapPost("/vendors", async (VendorInput input, DealoraDbContext db) => {
-   if(string.IsNullOrWhiteSpace(input.BusinessName)||string.IsNullOrWhiteSpace(input.ContactName)||string.IsNullOrWhiteSpace(input.Email))return Results.ValidationProblem(new Dictionary<string,string[]>{{"vendor",["Business, contact and email are required."]}});
-   if(input.AgentId.HasValue&&!await db.Agents.AnyAsync(x=>x.Id==input.AgentId))return Results.ValidationProblem(new Dictionary<string,string[]>{{"agentId",["Selected agent does not exist."]}});
-   var item=new Vendor{BusinessName=input.BusinessName.Trim(),ContactName=input.ContactName.Trim(),Email=input.Email.Trim().ToLowerInvariant(),Phone=input.Phone??"",City=input.City??"",AgentId=input.AgentId,Status=input.Status??"Pending"};db.Vendors.Add(item);await db.SaveChangesAsync();return Results.Created($"/api/v1/admin/vendors/{item.Id}",item);
-  });
   admin.MapPut("/vendors/{id:guid}", async (Guid id, VendorInput input, DealoraDbContext db) => {
    var item=await db.Vendors.FindAsync(id);if(item is null)return Results.NotFound();if(input.AgentId.HasValue&&!await db.Agents.AnyAsync(x=>x.Id==input.AgentId))return Results.ValidationProblem(new Dictionary<string,string[]>{{"agentId",["Selected agent does not exist."]}});
    item.BusinessName=input.BusinessName.Trim();item.ContactName=input.ContactName.Trim();item.Email=input.Email.Trim().ToLowerInvariant();item.Phone=input.Phone??"";item.City=input.City??"";item.AgentId=input.AgentId;item.Status=input.Status??item.Status;await db.SaveChangesAsync();return Results.Ok(item);
