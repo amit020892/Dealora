@@ -7,6 +7,7 @@ using Dealora.Api.Data;
 using Dealora.Api.Models;
 using Dealora.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Dealora.Api.Endpoints;
