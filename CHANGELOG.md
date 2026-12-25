@@ -26,6 +26,7 @@ https://github.com/amit020892/Dealora/releases
 - Apply default-deny JWT authorization to API endpoints, with explicit anonymous exceptions for public catalog discovery, health checks and credential/invitation entry points.
 - Rate-limit vendor login/registration and development demo login; restrict Swagger UI/OpenAPI to Development and document Bearer JWT requirements for protected operations.
 - Pin patched System.Security.Cryptography.Pkcs and Microsoft.Bcl.Cryptography 10.0.16 packages, update IdentityModel/JWT dependencies and replace the vulnerable SQLitePCLRaw 2.1.11 native bundle with 3.0.3 after CI dependency auditing.
+- Enable NuGet vulnerability auditing for .NET projects and fail restore on NU1901–NU1904 advisories.
 - Add API integration coverage for anonymous routes, Admin/vendor authorization, Swagger security metadata and authentication throttling.
 
 ### Changed
