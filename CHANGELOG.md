@@ -10,6 +10,9 @@ https://github.com/amit020892/Dealora/releases
 ## Unreleased
 
 ### Added
+- Dedicated Android mobile Build workflow that runs Expo diagnostics and TypeScript checks, generates the native Android project and uploads a debug APK artifact.
+- Manual-only Mobile Release workflow using EAS to create signed preview/production Android binaries, with an explicit Expo token/project setup requirement.
+- Documentation clarifying that Netlify deploys the web storefront only; native Android/iOS distribution uses app build and store tooling.
 - Android-first Dealora customer mobile app foundation using React Native, Expo SDK 58 and TypeScript, with iOS bundle configuration for future cross-platform delivery.
 - Initial mobile discovery screen, EAS APK/AAB build profiles, Windows run scripts, mobile architecture documentation and independent mobile CI validation.
 - System light/dark appearance support across customer, Admin, and vendor portals, following
