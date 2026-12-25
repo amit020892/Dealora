@@ -33,19 +33,16 @@ public sealed class SmtpDealoraEmailSender(IConfiguration configuration) : IDeal
     }
 }
 
-public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory, IConfiguration configuration, ILogger<VendorApplicationProcessor> logger) : BackgroundService
+/// <summary>
+/// Shared vendor-application batch processor used by the API-hosted development worker
+/// and the Azure Functions timer trigger. The processing rules live in one place.
+/// </summary>
+public sealed class VendorApplicationBatchProcessor(
+    IServiceScopeFactory scopeFactory,
+    IConfiguration configuration,
+    ILogger<VendorApplicationBatchProcessor> logger)
 {
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try { await ProcessBatch(stoppingToken); }
-            catch (Exception ex) { logger.LogError(ex, "Vendor application processing failed."); }
-            await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
-        }
-    }
-
-    private async Task ProcessBatch(CancellationToken ct)
+    public async Task ProcessBatchAsync(CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<DealoraDbContext>();
@@ -54,6 +51,7 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
             .Where(x => x.Status == "PendingValidation" || x.Status == "ValidatedAwaitingNotification")
             .Take(20).ToListAsync(ct);
         var approvedVendors = await db.Vendors.Where(x => x.ApprovalNotificationPending).Take(20).ToListAsync(ct);
+
         foreach (var vendor in approvedVendors)
         {
             try
@@ -64,7 +62,10 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
                 vendor.ApprovalNotificationPending = false;
                 await db.SaveChangesAsync(ct);
             }
-            catch (Exception ex) { logger.LogWarning(ex, "Could not send vendor approval notice for {VendorId}; it will be retried.", vendor.Id); }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Could not send vendor approval notice for {VendorId}; it will be retried.", vendor.Id);
+            }
         }
 
         foreach (var item in items)
@@ -123,4 +124,35 @@ public sealed class VendorApplicationProcessor(IServiceScopeFactory scopeFactory
     }
 
     public static string HashToken(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+}
+
+/// <summary>
+/// Local/development polling host. Production can set VendorProcessing:Mode=Functions
+/// and run the same batch processor from the Azure Functions timer trigger instead.
+/// </summary>
+public sealed class VendorApplicationProcessor(
+    VendorApplicationBatchProcessor batchProcessor,
+    ILogger<VendorApplicationProcessor> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await batchProcessor.ProcessBatchAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Vendor application processing failed.");
+            }
+
+            try { await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
+        }
+    }
 }
