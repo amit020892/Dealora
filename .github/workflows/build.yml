@@ -61,3 +61,21 @@ jobs:
         with:
           name: dealora-partner-web
           path: src/web/dealora-partner/dist/dealora-partner
+
+  mobile:
+    name: Validate React Native mobile app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/mobile/dealora-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.x
+      - name: Install mobile dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Expo project diagnostics
+        run: npx expo-doctor

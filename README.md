@@ -25,8 +25,13 @@ Open separate terminals:
 2. `scripts/run-web.ps1` — customer marketplace at `http://localhost:4200`.
 3. `scripts/run-admin.ps1` — admin portal at `http://localhost:4300`.
 4. `scripts/run-partner.ps1` — vendor portal at `http://localhost:4400`.
+5. `scripts/run-mobile.ps1` — Expo mobile development server.
 
-Each command has a matching `.bat` launcher. Each portal is maintained and installed independently in its own folder. The API uses a local SQLite database at `src/backend/Dealora.Api/dealora.db`; no SQL Server or PostgreSQL installation is needed.
+Each command has a matching `.bat` launcher. Each portal is maintained and installed independently in its own folder. The mobile app has its own npm dependencies and setup. The API uses a local SQLite database at `src/backend/Dealora.Api/dealora.db`; no SQL Server or PostgreSQL installation is needed.
+
+## Mobile application
+
+The customer mobile app is located at `src/mobile/dealora-app` and uses React Native, Expo and TypeScript. Android is the first target; the app configuration includes an iOS bundle identifier so the same codebase can support iOS later. See [Mobile architecture](docs/mobile/architecture.md). Run it on Windows with `scripts/run-mobile.ps1` or `scripts/run-mobile.bat`. Native Android/iOS projects are generated on demand with Expo Prebuild; EAS build profiles are provided for Android APK testing and store builds.
 
 ## Admin and vendor capabilities
 
@@ -48,7 +53,7 @@ Build each application from its own folder:
 - `cd src/web/dealora-admin && npm install && npm run build` → `dist/dealora-admin`
 - `cd src/web/dealora-partner && npm install && npm run build` → `dist/dealora-partner`
 
-`scripts/build-i18n.ps1 -Sync` (or `scripts/build-i18n.bat`) validates/synchronizes customer translations and builds all three independent workspaces. GitHub Actions builds and publishes three independent artifacts. Netlify deployment is manual-only: builds, pull requests and merges never deploy to Netlify. Netlify configuration files are provided: `netlify.toml` (customer), `netlify.admin.toml` and `netlify.partner.toml`. Create a separate hosting site for each portal, set `DEALORA_API_URL` to the deployed HTTPS API base URL, and use the matching config file when linking/deploying each site.
+`scripts/build-i18n.ps1 -Sync` (or `scripts/build-i18n.bat`) validates/synchronizes customer translations and builds all three independent workspaces. GitHub Actions builds the API and three independent web artifacts, and validates the mobile TypeScript/Expo project. Netlify deployment is manual-only: builds, pull requests and merges never deploy to Netlify. Netlify configuration files are provided: `netlify.toml` (customer), `netlify.admin.toml` and `netlify.partner.toml`. Create a separate hosting site for each portal, set `DEALORA_API_URL` to the deployed HTTPS API base URL, and use the matching config file when linking/deploying each site.
 
 ## Scope
 
