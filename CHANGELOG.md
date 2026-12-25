@@ -10,6 +10,8 @@ https://github.com/amit020892/Dealora/releases
 ## Unreleased
 
 ### Added
+- Android-first Dealora customer mobile app foundation using React Native, Expo SDK 58 and TypeScript, with iOS bundle configuration for future cross-platform delivery.
+- Initial mobile discovery screen, EAS APK/AAB build profiles, Windows run scripts, mobile architecture documentation and independent mobile CI validation.
 - System light/dark appearance support across customer, Admin, and vendor portals, following
   the visitor's operating-system preference.
 - Visible keyboard-focus styling and reduced-motion support across the web portals.
