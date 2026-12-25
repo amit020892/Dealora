@@ -92,8 +92,6 @@ public sealed class VendorApplicationBatchProcessor(
                 }
                 item.Status = "ValidatedAwaitingNotification";
                 item.ValidationNotes = "Automated checks passed: required fields, email format, phone length, city and duplicate-account checks.";
-                item.ApprovalTokenHash = HashToken(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
-                item.ApprovalTokenExpiresAt = DateTimeOffset.UtcNow.AddHours(48);
                 item.ValidatedAt = DateTimeOffset.UtcNow;
                 await db.SaveChangesAsync(ct);
             }
@@ -101,7 +99,7 @@ public sealed class VendorApplicationBatchProcessor(
             try
             {
                 // Store only a one-way hash of the approval token in the database.
-                // For retry-safe delivery, a fresh token is created immediately before each notification attempt.
+                // A fresh token is created immediately before each notification attempt; only its hash is persisted.
                 var rawToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
                 item.ApprovalTokenHash = HashToken(rawToken);
                 item.ApprovalTokenExpiresAt = DateTimeOffset.UtcNow.AddHours(48);
