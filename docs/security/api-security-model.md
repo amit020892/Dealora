@@ -39,7 +39,7 @@ Credential and registration entry points share a fixed-window IP rate limit: 10 
 
 ## Dependency security
 
-The API updates its EF Core and ASP.NET Core authentication/test packages to 10.0.13, pins `System.Security.Cryptography.Pkcs` 10.0.13 to override a vulnerable transitive 9.0.4 resolution, and uses the SQLitePCLRaw 3.0.3 bundle/core to replace the vulnerable deprecated 2.1.11 native SQLite bundle. Re-run NuGet vulnerability checks after dependency updates; do not suppress advisory warnings as a substitute for upgrading. The SQLite native provider change must remain covered by database integration tests on supported development and deployment platforms.
+The API updates its EF Core and ASP.NET Core authentication/test packages to 10.0.16, pins `System.Security.Cryptography.Pkcs` 10.0.13 to override a vulnerable transitive 9.0.4 resolution, and uses the SQLitePCLRaw 3.0.3 bundle/core to replace the vulnerable deprecated 2.1.11 native SQLite bundle. Re-run NuGet vulnerability checks after dependency updates; do not suppress advisory warnings as a substitute for upgrading. The SQLite native provider change must remain covered by database integration tests on supported development and deployment platforms.
 
 ## Production configuration checklist
 
