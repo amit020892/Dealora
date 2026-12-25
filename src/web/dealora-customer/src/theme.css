@@ -1,0 +1,21 @@
+/* Follow the visitor's operating-system appearance preference. */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { color: #eee8e1; background: #171513; }
+  body { background: #171513; color: #eee8e1; }
+  .topbar, footer { background: #1e1b18; color: #c9bdb2; }
+  .brand, footer .brand, .topbar nav a, .signin { color: #f5eee7; }
+  .signin, .category, .offer, .detail-panel, .detail-side-card, .commerce-card, .confirmation-card { background: #24201c; color: #f1e9e1; border-color: #40372f; }
+  .hero, .hero-carousel-section { background: #30231c; }
+  .hero-copy>p, .hero-copy .trust, .muted, .category small, .offer p, .detail-description, .detail-note { color: #c1b3a6; }
+  .offers-section, .offer-detail-page, .commerce-page { background: #191715; }
+  .cat-icon, .details-toggle, .deal-details, .note { background: #33271f; border-color: #554133; color: #ffd0b5; }
+  .deal-details p, .detail-breadcrumb { color: #c8b9ac; }
+  input, select, textarea { background: #211e1b; color: #f4ede6; border-color: #51463d; }
+  input::placeholder, textarea::placeholder { color: #a99b8f; }
+  .detail-panel h2, .detail-side-card h2, .commerce-card h2 { color: #f5eee7; }
+  .offer-clickable:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #ff9a70; outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

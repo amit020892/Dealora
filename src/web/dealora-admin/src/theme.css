@@ -1,0 +1,21 @@
+/* Follow the administrator's operating-system appearance preference. */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root, body { background: #151a20; color: #e8edf2; }
+  .shell { background: #151a20; }
+  .sidebar { background: #101820; }
+  .content { color: #e8edf2; }
+  .content header p, .subtle, .item-info small, .offer-row small, .toolbar, footer { color: #a4b0bc; }
+  .panel, .metrics article, .user-chip { background: #202a34; color: #e8edf2; border-color: #34424f; }
+  .panel form { background: #18222c; }
+  .login { background: #101820; }
+  .login input, form input, form select, .item select, .detail-group textarea, .detail-group input, .detail-group select { background: #151e27; color: #edf2f6; border-color: #42515f; }
+  .detail-group { background: #18222c; border-color: #42515f; }
+  .status { background: #173c30; color: #8de0b9; }
+  .status.pending { background: #49371d; color: #ffd18a; }
+  .outline { background: #202a34 !important; color: #e8edf2 !important; border-color: #465564 !important; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #ff9a70; outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
