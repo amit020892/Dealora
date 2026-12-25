@@ -19,10 +19,20 @@ jobs:
       - run: dotnet restore src/backend/Dealora.Api/Dealora.Api.csproj
       - run: dotnet build src/backend/Dealora.Api/Dealora.Api.csproj --configuration Release --no-restore
       - run: dotnet publish src/backend/Dealora.Api/Dealora.Api.csproj --configuration Release --no-build --output artifacts/api
+      - name: Restore Azure Functions project
+        run: dotnet restore src/backend/Dealora.Functions/Dealora.Functions.csproj
+      - name: Build Azure Functions
+        run: dotnet build src/backend/Dealora.Functions/Dealora.Functions.csproj --configuration Release --no-restore
+      - name: Publish Azure Functions
+        run: dotnet publish src/backend/Dealora.Functions/Dealora.Functions.csproj --configuration Release --no-build --output artifacts/functions
       - uses: actions/upload-artifact@v4
         with:
           name: dealora-api
           path: artifacts/api
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dealora-functions
+          path: artifacts/functions
   web-portals:
     name: Build customer, admin and vendor applications
     runs-on: ubuntu-latest
