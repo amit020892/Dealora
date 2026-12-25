@@ -96,7 +96,12 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 builder.Services.AddScoped<IDealoraEmailSender, SmtpDealoraEmailSender>();
-builder.Services.AddHostedService<VendorApplicationProcessor>();
+builder.Services.AddSingleton<VendorApplicationBatchProcessor>();
+var vendorProcessingMode = builder.Configuration["VendorProcessing:Mode"] ?? "Api";
+if (vendorProcessingMode.Equals("Api", StringComparison.OrdinalIgnoreCase))
+    builder.Services.AddHostedService<VendorApplicationProcessor>();
+else if (!vendorProcessingMode.Equals("Functions", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("VendorProcessing:Mode must be 'Api' or 'Functions'.");
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
