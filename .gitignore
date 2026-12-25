@@ -430,3 +430,6 @@ FodyWeavers.xsd
 *.db-shm
 *.db-wal
 \n# Angular workspace build output\n**/dist/\n**/.angular/\n**/out-tsc/\n
+# Azure Functions local secrets and generated state
+**/local.settings.json
+**/azure-functions-core-tools*
