@@ -7,6 +7,7 @@ using Dealora.Api.Data;
 using Dealora.Api.Models;
 using Dealora.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Dealora.Api.Endpoints;
@@ -120,7 +121,7 @@ public static class VendorOnboardingEndpoints
             var expires = DateTime.UtcNow.AddHours(2);
             var token = new JwtSecurityToken("Dealora.Vendor", "Dealora.VendorPortal", claims, expires: expires, signingCredentials: credentials);
             return Results.Ok(new { accessToken = new JwtSecurityTokenHandler().WriteToken(token), expiresAt = expires, role = "Vendor" });
-        });
+        }).AllowAnonymous().RequireRateLimiting("auth");
 
         app.MapPost("/api/v1/vendor-onboarding/register", async (RegisterVendorRequest request, DealoraDbContext db) =>
         {
@@ -140,7 +141,7 @@ public static class VendorOnboardingEndpoints
             db.VendorApplications.Add(application);
             await db.SaveChangesAsync();
             return Results.Accepted(value: new { message = "Your registration has been submitted and is awaiting approval.", status = "PendingValidation" });
-        });
+        }).AllowAnonymous().RequireRateLimiting("auth");
         return app;
     }
 }

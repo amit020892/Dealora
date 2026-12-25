@@ -1,13 +1,18 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
 using Dealora.Api.Data;
 using Dealora.Api.Endpoints;
 using Dealora.Api.Models;
 using Dealora.Api.Services;
+using Dealora.Api.Swagger;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,13 +72,45 @@ builder.Services.AddAuthentication().AddJwtBearer("VendorBearer", options =>
 });
 builder.Services.AddAuthorization(options =>
 {
+    // Secure new endpoints by default. Only explicitly reviewed public routes use AllowAnonymous().
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
     options.AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser().RequireRole("Admin"));
     options.AddPolicy("VendorOnly", policy => policy.AddAuthenticationSchemes("VendorBearer").RequireAuthenticatedUser().RequireRole("Vendor"));
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
 });
 builder.Services.AddScoped<IDealoraEmailSender, SmtpDealoraEmailSender>();
 builder.Services.AddHostedService<VendorApplicationProcessor>();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "Paste a valid access token. The Bearer prefix is added automatically.",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+    options.OperationFilter<AuthorizeCheckOperationFilter>();
+});
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200", "http://localhost:4300", "http://localhost:4400"])
         .AllowAnyHeader()
@@ -81,9 +118,20 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+else
+{
+    // TLS termination must also be enforced by the production hosting platform.
+    app.UseHsts();
+}
+
+app.UseRouting();
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -113,13 +161,15 @@ if (app.Environment.IsDevelopment())
         var expires = DateTime.UtcNow.AddHours(2);
         var jwt = new JwtSecurityToken(issuer: "Dealora.LocalDemo", claims: claims, expires: expires, signingCredentials: credentials);
         return Results.Ok(new { accessToken = new JwtSecurityTokenHandler().WriteToken(jwt), expiresAt = expires, role });
-    });
+    }).AllowAnonymous().RequireRateLimiting("auth");
 }
 
-app.MapGet("/api/v1/health", () => Results.Ok(new { status = "ok", service = "Dealora.Api", database = databaseProvider }));
+app.MapGet("/api/v1/health", () => Results.Ok(new { status = "ok", service = "Dealora.Api", database = databaseProvider }))
+    .AllowAnonymous();
 app.MapGet("/api/v1/categories", async (DealoraDbContext db) =>
     Results.Ok(await db.Categories.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.DisplayOrder)
-        .Select(x => new { x.Id, x.Name, x.Slug, x.Description, x.Icon }).ToListAsync()));
+        .Select(x => new { x.Id, x.Name, x.Slug, x.Description, x.Icon }).ToListAsync()))
+    .AllowAnonymous();
 app.MapGet("/api/v1/offers", async (DealoraDbContext db, string? category, string? search) =>
 {
     // Keep DateTimeOffset comparisons in memory for SQLite provider compatibility.
@@ -140,7 +190,7 @@ app.MapGet("/api/v1/offers", async (DealoraDbContext db, string? category, strin
             CategorySlug = x.Category.Slug, x.Price, x.OriginalPrice, x.DiscountPercent,
             x.ImageUrl, x.IsFeatured, x.EndsAt, Details = System.Text.Json.JsonSerializer.Deserialize<OfferDetails>(x.DetailsJson)
         }).ToList());
-});
+}).AllowAnonymous();
 app.MapGet("/api/v1/admin/overview", (DealoraDbContext db) => Results.Ok(new { message = "Admin access granted.", agents = db.Agents.Count(), vendors = db.Vendors.Count(), offers = db.Offers.Count() }))
     .RequireAuthorization("AdminOnly");
 
@@ -224,3 +274,5 @@ static async Task EnsureSqliteVendorOnboardingSchemaAsync(DealoraDbContext db)
 }
 
 public sealed record DemoLoginRequest(string Email, string Password);
+
+public partial class Program { }
