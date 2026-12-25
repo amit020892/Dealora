@@ -37,6 +37,10 @@ Credential and registration entry points share a fixed-window IP rate limit: 10 
 - Public routes are shown without a bearer requirement.
 - Production API documentation should be published through a separately controlled process if external documentation is required; do not expose the development Swagger UI on a public production endpoint.
 
+## Dependency security
+
+The API explicitly pins `System.Security.Cryptography.Pkcs` to patched version 10.0.13 to override a vulnerable transitive 9.0.4 resolution observed in CI. Re-run NuGet vulnerability checks after dependency updates; do not suppress advisory warnings as a substitute for upgrading.
+
 ## Production configuration checklist
 
 1. Configure the Admin identity provider's `Authentication:Authority` and `Authentication:Audience`.
