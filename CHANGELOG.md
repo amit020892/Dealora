@@ -10,6 +10,9 @@ https://github.com/amit020892/Dealora/releases
 ## Unreleased
 
 ### Added
+- Dedicated Android mobile Build workflow that runs Expo diagnostics and TypeScript checks, generates the native Android project and uploads a debug APK artifact.
+- Manual-only Mobile Release workflow using EAS to create signed preview/production Android binaries, with an explicit Expo token/project setup requirement.
+- Documentation clarifying that Netlify deploys the web storefront only; native Android/iOS distribution uses app build and store tooling.
 - Android-first Dealora customer mobile app foundation using React Native, Expo SDK 58 and TypeScript, with iOS bundle configuration for future cross-platform delivery.
 - Initial mobile discovery screen, EAS APK/AAB build profiles, Windows run scripts, mobile architecture documentation and independent mobile CI validation.
 - System light/dark appearance support across customer, Admin, and vendor portals, following
@@ -18,6 +21,12 @@ https://github.com/amit020892/Dealora/releases
 - A dedicated backend unit-test project and CI workflow, separate from application build CI.
 - Initial automated checks for category slug uniqueness, repeatable catalog seeding, and
   the default vendor-application validation state.
+
+### Security
+- Apply default-deny JWT authorization to API endpoints, with explicit anonymous exceptions for public catalog discovery, health checks and credential/invitation entry points.
+- Rate-limit vendor login/registration and development demo login; restrict Swagger UI/OpenAPI to Development and document Bearer JWT requirements for protected operations.
+- Pin the patched System.Security.Cryptography.Pkcs 10.0.13 package after CI identified a vulnerable transitive dependency.
+- Add API integration coverage for anonymous routes, Admin/vendor authorization, Swagger security metadata and authentication throttling.
 
 ### Changed
 - Build CI and Unit Tests CI now run independently for pull requests and every push to
