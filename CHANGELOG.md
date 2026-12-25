@@ -10,6 +10,9 @@ https://github.com/amit020892/Dealora/releases
 ## Unreleased
 
 ### Added
+- Azure Functions isolated-worker host for scheduled vendor-application validation and approval notifications, reusing the API's Entity Framework Core DbContext and shared processing service.
+- API worker-mode switch so local/demo uses the in-process worker while Azure production can delegate scheduled processing to the Function App.
+- Integration tests for valid and invalid vendor application processing, one-time approval-link generation and email notification behavior.
 - Dedicated Android mobile Build workflow that runs Expo diagnostics and TypeScript checks, generates the native Android project and uploads a debug APK artifact.
 - Manual-only Mobile Release workflow using EAS to create signed preview/production Android binaries, with an explicit Expo token/project setup requirement.
 - Documentation clarifying that Netlify deploys the web storefront only; native Android/iOS distribution uses app build and store tooling.
