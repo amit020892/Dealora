@@ -44,7 +44,7 @@ public static class VendorOnboardingEndpoints
             if (await db.Vendors.AnyAsync(x => x.Email == address) || await db.VendorApplications.AnyAsync(x => x.Email == address && x.Status != "Rejected"))
                 return Results.Conflict(new { message = "An account or active application already exists for this email." });
             var rawToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-            var invite = new VendorInvitation { Email = address, TokenHash = VendorApplicationProcessor.HashToken(rawToken), InvitedBy = context.User.Identity?.Name ?? "Dealora Admin", ExpiresAt = DateTimeOffset.UtcNow.AddDays(7) };
+            var invite = new VendorInvitation { Email = address, TokenHash = VendorApplicationBatchProcessor.HashToken(rawToken), InvitedBy = context.User.Identity?.Name ?? "Dealora Admin", ExpiresAt = DateTimeOffset.UtcNow.AddDays(7) };
             db.VendorInvitations.Add(invite);
             await db.SaveChangesAsync();
             var portal = config["PortalUrls:Partner"] ?? "http://localhost:4400";
@@ -81,7 +81,7 @@ public static class VendorOnboardingEndpoints
 
         admin.MapPost("/approve", async (ApproveVendorRequest request, DealoraDbContext db) =>
         {
-            var tokenHash = VendorApplicationProcessor.HashToken(request.ApprovalToken ?? "");
+            var tokenHash = VendorApplicationBatchProcessor.HashToken(request.ApprovalToken ?? "");
             var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.ApprovalTokenHash == tokenHash && x.Status == "AwaitingAdminApproval");
             if (application is null || application.ApprovalTokenExpiresAt is null || application.ApprovalTokenExpiresAt <= DateTimeOffset.UtcNow) return Results.NotFound(new { message = "Approval link is invalid, expired or already used." });
             if (await db.Vendors.AnyAsync(x => x.Email == application.Email)) return Results.Conflict(new { message = "A vendor account already exists for this email." });
@@ -97,7 +97,7 @@ public static class VendorOnboardingEndpoints
 
         admin.MapPost("/reject", async (RejectVendorRequest request, DealoraDbContext db) =>
         {
-            var tokenHash = VendorApplicationProcessor.HashToken(request.ApprovalToken ?? "");
+            var tokenHash = VendorApplicationBatchProcessor.HashToken(request.ApprovalToken ?? "");
             var application = await db.VendorApplications.SingleOrDefaultAsync(x => x.ApprovalTokenHash == tokenHash && x.Status == "AwaitingAdminApproval");
             if (application is null || application.ApprovalTokenExpiresAt is null || application.ApprovalTokenExpiresAt <= DateTimeOffset.UtcNow) return Results.NotFound(new { message = "Approval link is invalid, expired or already used." });
             application.Status = "Rejected";
@@ -128,7 +128,7 @@ public static class VendorOnboardingEndpoints
             if (string.IsNullOrWhiteSpace(request.InvitationToken) || string.IsNullOrEmpty(request.Password) || request.Password.Length < 12)
                 return Results.ValidationProblem(new Dictionary<string,string[]> { ["registration"] = ["A valid invitation and a password of at least 12 characters are required."] });
             var email = (request.Email ?? "").Trim().ToLowerInvariant();
-            var hash = VendorApplicationProcessor.HashToken(request.InvitationToken);
+            var hash = VendorApplicationBatchProcessor.HashToken(request.InvitationToken);
             var invitation = await db.VendorInvitations.SingleOrDefaultAsync(x => x.TokenHash == hash && x.Email == email && x.ConsumedAt == null);
             if (invitation is null || invitation.ExpiresAt <= DateTimeOffset.UtcNow) return Results.BadRequest(new { message = "This invitation is invalid, expired, already used, or does not match the invited email." });
             if (await db.Vendors.AnyAsync(x => x.Email == email) || await db.VendorApplications.AnyAsync(x => x.Email == email && x.Status != "Rejected"))
