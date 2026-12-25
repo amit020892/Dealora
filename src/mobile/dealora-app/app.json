@@ -1,6 +1,21 @@
 {
-  "expo":{"name":"Dealora","slug":"dealora","scheme":"dealora","version":"0.1.0","orientation":"portrait","userInterfaceStyle":"automatic","newArchEnabled":true,
-    "ios":{"supportsTablet":true,"bundleIdentifier":"com.dealora.app"},
-    "android":{"package":"com.dealora.app","adaptiveIcon":{"backgroundColor":"#FFF7ED"}},
-    "plugins":[]}
+  "expo": {
+    "name": "Dealora",
+    "slug": "dealora",
+    "scheme": "dealora",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dealora.app"
+    },
+    "android": {
+      "package": "com.dealora.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF7ED"
+      }
+    },
+    "plugins": []
+  }
 }
