@@ -9,6 +9,19 @@ https://github.com/amit020892/Dealora/releases
 
 ## Unreleased
 
+### Added
+- System light/dark appearance support across customer, Admin, and vendor portals, following
+  the visitor's operating-system preference.
+- Visible keyboard-focus styling and reduced-motion support across the web portals.
+- A dedicated backend unit-test project and CI workflow, separate from application build CI.
+- Initial automated checks for category slug uniqueness, repeatable catalog seeding, and
+  the default vendor-application validation state.
+
+### Changed
+- Build CI and Unit Tests CI now run independently for pull requests and every push to
+  `main`; both must pass before a change is considered merge-ready.
+- Test results are retained as workflow artifacts for diagnosis.
+
 ### Documentation
 - Establish this release-notes file as the maintained changelog for customer, Admin,
   vendor, API, infrastructure, and developer-experience changes.
