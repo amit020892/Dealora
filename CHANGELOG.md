@@ -1,0 +1,73 @@
+# Dealora release notes
+
+This file is the running, repository-level record of user-visible changes to Dealora.
+Entries are added newest first. Each dated entry should describe what changed, who benefits,
+and any important limitations. Keep unreleased work separate from shipped changes.
+
+The GitHub Releases page remains the source of truth for tagged, published releases:
+https://github.com/amit020892/Dealora/releases
+
+## Unreleased
+
+### Documentation
+- Establish this release-notes file as the maintained changelog for customer, Admin,
+  vendor, API, infrastructure, and developer-experience changes.
+- Future entries must identify the affected portal or service and link to the relevant
+  pull request, release tag, or commit when available.
+
+## Current repository baseline
+
+The following capabilities are already represented in the repository. This section is a
+baseline summary, not a claim that a new release was published on this date.
+
+### Customer marketplace
+- Separate Angular customer storefront with category and offer discovery.
+- Offer detail pages with rich descriptions, highlights, inclusions and exclusions,
+  redemption instructions, booking information, validity, restrictions, location,
+  cancellation/refund policies, and other offer terms.
+- Cart, similar-offer recommendations, and a simulated checkout/voucher confirmation flow.
+- Region, language, and display-currency preferences for India, Australia, Japan,
+  Vietnam, and Indonesia; indicative currency conversion is presentation-only.
+
+### Admin portal
+- Separate Angular Admin application for authorized operations.
+- Dashboard summaries, agent creation/listing, vendor onboarding and status management,
+  offer creation, and moderation of vendor-submitted offers.
+- Admin access is protected; there is no public Admin registration.
+
+### Vendor portal and onboarding
+- Separate Angular vendor application.
+- Invitation-based vendor registration, automated validation checks, and an explicit
+  Admin approval step before a vendor can operate.
+- Vendor API access is scoped to the authenticated vendor identity.
+
+### Platform and delivery
+- Shared ASP.NET Core .NET 10 API with SQLite as the zero-install demo database and
+  SQL Server compatibility as a planned/maintained provider path.
+- Independent Angular workspaces and build outputs for customer, Admin, and vendor portals.
+- Windows setup, run, and build scripts plus GitHub Actions build/release workflows.
+- GitHub Pages customer demo: https://amit020892.github.io/Dealora/
+- Netlify deployment is manual-only. CI, pull requests, merges, and releases must not
+  trigger a Netlify deployment.
+
+### Known demo limitations
+- Checkout and voucher confirmation are simulated; this baseline does not imply live
+  payment processing, production order settlement, or real voucher redemption.
+- Production hosting, identity-provider configuration, SMTP, signing keys, and deployment
+  secrets must be configured separately.
+- SQLite demo initialization currently uses EnsureCreated; a provider-specific migration
+  baseline must be created and tested before production use.
+
+---
+
+## Changelog maintenance rules
+
+1. Add a concise entry under **Unreleased** for each meaningful merged change.
+2. Group changes under **Added**, **Changed**, **Fixed**, **Security**, or **Removed**.
+3. When a release is actually published, move the relevant entries into a dated/versioned
+   heading (for example, `## [1.2.0] - YYYY-MM-DD`) and link its GitHub Release.
+4. Include the release tag, PR, and commit links where available; do not invent them.
+5. Record breaking changes, configuration/migration steps, and known limitations.
+6. Do not describe an unmerged PR, failed build, or unverified deployment as shipped.
+7. Do not publish an empty release merely to create a daily release. Release only a meaningful,
+   validated change.
