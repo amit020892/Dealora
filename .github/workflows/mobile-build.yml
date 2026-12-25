@@ -1,0 +1,57 @@
+name: Mobile Build
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/mobile/dealora-app/**'
+      - '.github/workflows/mobile-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/mobile/dealora-app/**'
+      - '.github/workflows/mobile-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    name: Validate and build Android debug APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/mobile/dealora-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install JavaScript dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Expo diagnostics
+        run: npx expo-doctor
+      - name: Generate Android native project
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-37"
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dealora-android-debug
+          path: src/mobile/dealora-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
