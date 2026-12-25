@@ -1,0 +1,18 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "Database__Provider": "Sqlite",
+    "ConnectionStrings__DefaultConnection": "Data Source=../Dealora.Api/dealora.db",
+    "Email__SmtpHost": "",
+    "Email__Port": "587",
+    "Email__UseSsl": "true",
+    "Email__Username": "",
+    "Email__Password": "",
+    "Email__From": "",
+    "Email__AdminReviewTo": "",
+    "PortalUrls__Admin": "http://localhost:4300",
+    "PortalUrls__Partner": "http://localhost:4400"
+  }
+}
