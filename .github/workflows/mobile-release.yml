@@ -1,0 +1,70 @@
+name: Mobile Release Build
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+permissions:
+  contents: read
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  android:
+    name: Create Android release artifact with EAS
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/mobile/dealora-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.x
+      - name: Verify EAS credentials and project configuration
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add the EXPO_TOKEN repository secret after signing in to Expo."
+            exit 1
+          fi
+          node -e "const c=require('./app.json').expo; if (!c.extra?.eas?.projectId) { console.error('Run eas init in src/mobile/dealora-app and commit extra.eas.projectId.'); process.exit(1); }"
+      - name: Install mobile dependencies
+        run: npm install
+      - name: Validate mobile project
+        run: |
+          npm run typecheck
+          npx expo-doctor
+      - name: Build Android binary on EAS
+        id: eas-build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD_PROFILE: ${{ inputs.profile }}
+        run: |
+          npx --yes eas-cli@latest build --platform android --profile "$BUILD_PROFILE" --non-interactive --wait --json > "$RUNNER_TEMP/eas-build.json"
+          BUILD_ID="$(jq -r 'if type == "array" then .[0].id else .id end' "$RUNNER_TEMP/eas-build.json")"
+          if [ -z "$BUILD_ID" ] || [ "$BUILD_ID" = "null" ]; then
+            echo "::error::EAS did not return a build ID."
+            cat "$RUNNER_TEMP/eas-build.json"
+            exit 1
+          fi
+          echo "build_id=$BUILD_ID" >> "$GITHUB_OUTPUT"
+      - name: Download signed Android binary
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes eas-cli@latest build:download --build-id "${{ steps.eas-build.outputs.build_id }}" --non-interactive
+      - name: Upload Android release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dealora-android-${{ inputs.profile }}
+          path: |
+            src/mobile/dealora-app/*.apk
+            src/mobile/dealora-app/*.aab
+          if-no-files-found: error
+          retention-days: 30
