@@ -205,3 +205,44 @@ Do not publish invented testimonials, ratings, user counts or conversion statist
 - Competitor product ratings are not directly comparable to Dealora's intended market or launch geography.
 - No Dealora customer, vendor or admin interviews were conducted as part of this repository review.
 - Legal, tax, payment-provider and security sign-off must be completed for the actual operating jurisdiction before launch.
+
+## 6. Daily reassessment — 26 December 2026
+
+### Repository and delivery evidence
+
+- `main` is at [09486de](https://github.com/amit020892/Dealora/commit/09486de7f08bccb7ba738bf07c43dc7b472bb572) (25 December 2026), following the shared vendor-onboarding processor/Azure Functions host change.
+- No open pull requests were found. The latest main-branch Build and Unit Tests runs both completed successfully on 25 December 2026: [Build](https://github.com/amit020892/Dealora/actions/runs/51807064419) and [Unit Tests](https://github.com/amit020892/Dealora/actions/runs/51807064510).
+- No GitHub Releases are published yet. The main branch is not protected and reports no required status checks; this is a governance gap because merge safety currently depends on process rather than branch enforcement.
+- Three distinct Angular workspaces remain present: customer, `src/web/dealora-admin`, and `src/web/dealora-partner`; the .NET API, API tests, and Functions host are separate projects. The backend model/context inspected still contains catalog, vendor and onboarding records but no durable customer/order/payment/voucher entities.
+
+### Fresh public feedback and product research
+
+These are external observations, not Dealora pilot feedback or interviews. Reviews are self-selected and anecdotal; product documentation describes vendor capabilities rather than proving outcomes for Dealora.
+
+| Track | Fresh public signal (reviewed 26 Dec 2026) | Product requirement for Dealora |
+|---|---|---|
+| Customer review platform | [Trustpilot Groupon review summary](https://www.trustpilot.com/review/www.groupon.com) highlights savings and easy purchase/code activation, alongside difficulty reaching support, expired-voucher resolution, misleading descriptions and refunds. | Preserve clear savings and fast discovery, but show complete exclusions/validity/merchant terms and accessible human escalation for order disputes. |
+| Customer app store | [Google Play Groupon reviews](https://play.google.com/store/apps/details?id=com.groupon) include reports of country-setting friction, payment processing loops, multiple charges and voucher screen crashes; other reviewers praise convenience and broad selection. | Persist payment attempts idempotently, expose pending/failed states accurately, make region controls predictable, and make order/voucher details robust on mobile and low bandwidth. |
+| Customer community | [Reddit discussion, 22–24 Dec 2026](https://www.reddit.com/r/groupon/comments/1yrbl6c/why_is-groupon-so-bad-now-unresponsive-merchant/) describes repeated unanswered booking calls and an unresolved expired-voucher refund request. | Booking request tracking, merchant response deadlines, contact attempt history and an escalation path before expiry. |
+| Merchant community | This run did not establish a new independent merchant-forum sample with sufficient evidence. | Do not claim fresh merchant sentiment. Validate redemption, payout statement clarity and support response with consenting pilot vendors. |
+| Seller-platform reviews / competitor documentation | [Groupon Merchant Center](https://partner.groupon.com/merchant/merchant-center/) documents self-service campaign editing, voucher caps/capacity, booking, invoicing, redemption and customer feedback in one merchant workspace. [Groupon merchant onboarding](https://partner.groupon.com/merchant) describes verification before launch and transaction-linked sales/redemption/payout detail. | Vendor workflow should join campaign setup, capacity, verification, redemption, feedback and payout evidence; expose actionable status and clear reasons for every review/hold. |
+
+Additional competitor references: [Groupon voucher redemption guide](https://partner.groupon.com/merchant/blog/how-to-redeem-groupon-vouchers/) explains code/barcode validation and warns that refunded or pending purchases must not be treated as valid. The [Groupon FAQ](https://partner.groupon.com/merchant/frequently-asked-questions/) describes mobile scanning and manual code redemption. These are product-pattern references, not a recommendation to copy proprietary UI or policy.
+
+### Updated priority and next vertical slice
+
+**P0 remains unchanged and is still the launch blocker.** The most valuable next slice is a customer order aggregate with immutable order-line snapshots, not another portal dashboard. It should span API, persistence, migration, tests and customer order retrieval:
+
+1. Persist a customer-owned order and line items with offer ID as a reference plus immutable title, merchant, quantity, unit price, currency, discount, final amount and serialized terms/details snapshot captured server-side at order creation.
+2. Calculate totals only on the server from current published offers; reject stale/unpublished/expired offers and invalid quantities. The browser must never submit an authoritative payable total.
+3. Give every order a unique public-safe reference and explicit `PendingPayment`/`PaymentRequired` state, but do not connect a provider or issue vouchers in this slice. Keep checkout explicitly simulated.
+4. Add migration-backed SQLite and SQL Server-compatible schema, customer ownership authorization tests, tamper tests for client-submitted price, offer-edit-after-order snapshot tests, and duplicate create/idempotency behavior before connecting payment.
+5. Only after this foundation is reviewed should the launch-market payment-provider integration be selected and implemented with signed webhook verification and reconciliation.
+
+This slice is not marked complete: this run was limited to repository/research reassessment and roadmap maintenance; no application code, schema or runtime behavior was changed.
+
+### Governance and pilot follow-up
+
+- Configure `main` branch protection/required Build + Unit Tests checks before relying on automated merge safety. No deployment triggers should be added as part of this change.
+- Keep Netlify manual-only; no Netlify workflow was dispatched or modified. No release is warranted for a documentation-only research update.
+- Recruit a closed pilot only after order/payment/voucher and support controls are safe: customers, vendors, Admin operators and accessibility participants. Obtain explicit consent, minimize collected data, redact identities from notes, and label feedback with role, task and date. No Dealora pilot feedback is currently claimed.
