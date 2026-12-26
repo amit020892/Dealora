@@ -9,6 +9,9 @@ https://github.com/amit020892/Dealora/releases
 
 ## Unreleased
 
+### Documentation
+- Refresh the market-readiness roadmap with the 26 December repository/CI review, fresh external customer and competitor signals, evidence limitations, and the next P0 order-snapshot vertical slice. This is research and planning only; no commerce capability is claimed as implemented.
+
 ### Added
 - Azure Functions isolated-worker host for scheduled vendor-application validation and approval notifications, reusing the API's Entity Framework Core DbContext and shared processing service.
 - API worker-mode switch so local/demo uses the in-process worker while Azure production can delegate scheduled processing to the Function App.
