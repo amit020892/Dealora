@@ -10,6 +10,9 @@ https://github.com/amit020892/Dealora/releases
 ## Unreleased
 
 ### Documentation
+- Add the 28 December market-readiness reassessment with current customer-review, merchant-forum, seller-platform and competitor evidence; reaffirm the P0 durable-order slice and research limitations. Documentation only; no application behavior changed.
+
+### Documentation
 - Add the 27 December market-readiness reassessment with fresh merchant-community and marketplace seller-platform evidence, competitor workflow references, and explicit limitations. No application behavior or commerce capability changed.
 
 ### Documentation
