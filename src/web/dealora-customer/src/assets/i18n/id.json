@@ -80,5 +80,14 @@
   "order.voucherReady": "Voucher Anda tersedia pada konfirmasi ini.",
   "order.demoPayment": "Pembayaran simulasi saja — tidak ada uang sungguhan yang dibebankan.",
   "detail.ready": "Siap menemukan lebih banyak?",
-  "detail.browseAll": "Jelajahi pengalaman lokal pilihan dan penawaran terbaru di Dealora."
+  "detail.browseAll": "Jelajahi pengalaman lokal pilihan dan penawaran terbaru di Dealora.",
+  "availability.live": "Tersedia sekarang",
+  "availability.scheduled": "Segera tersedia",
+  "availability.ended": "Penawaran berakhir",
+  "availability.unavailable": "Tidak tersedia",
+  "availability.valid": "Berlaku",
+  "availability.validUntil": "Berlaku hingga",
+  "availability.starts": "Mulai",
+  "availability.cartUnavailable": "Satu atau beberapa penawaran di keranjang Anda sudah tidak tersedia. Hapus sebelum melanjutkan.",
+  "availability.cartUnavailableCheckout": "Penawaran di keranjang Anda sudah tidak tersedia. Kembali ke keranjang dan hapus penawaran tersebut."
 }
