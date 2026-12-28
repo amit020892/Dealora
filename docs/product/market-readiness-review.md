@@ -296,3 +296,49 @@ Before real-money testing, recruit a small consented cohort spanning customers, 
 - Netlify workflow was not dispatched or modified; no deployment was initiated.
 - No release is warranted: this is a research/roadmap-only update and no release artifacts were built.
 - Main branch remains the current validated baseline; enforce required Build and Unit Tests checks before relying on branch protection as a merge gate.
+
+
+## 7. Daily reassessment — 28 December 2026
+
+### Repository and application inspection
+
+- Main remains at [7b10906](https://github.com/amit020892/Dealora/commit/7b109060da83498254a352c8a891128acbd9f591), dated 26 December 2026. The latest main Build ([run 51949778145](https://github.com/amit020892/Dealora/actions/runs/51949778145)) and Unit Tests ([run 51949778157](https://github.com/amit020892/Dealora/actions/runs/51949778157)) completed successfully.
+- [PR #24](https://github.com/amit020892/Dealora/pull/24), the 27 December research refresh, remains open. It has no submitted reviews. Its current check state was not independently obtainable from the available workflow-run lookup; do not treat it as passed or merge it on that basis.
+- No GitHub Releases are published. The open PR's branch is present. No release or deployment is warranted for documentation-only work.
+- Rechecked the three independent Angular workspaces and their build configurations: `src/web/dealora-customer`, `src/web/dealora-admin`, and `src/web/dealora-partner`. Their package manifests remain Angular 20; each has its own build target. The backend remains .NET 10 with SQLite and SQL Server EF Core providers and fallback authenticated API authorization. README continues to identify checkout/payment/voucher confirmation as simulated and SQLite startup as EnsureCreated.
+- No durable customer order aggregate is established by the reviewed README/roadmap evidence. No payment provider, verified webhook, real voucher wallet or payout ledger is claimed.
+
+### Fresh public evidence (28 December 2026)
+
+Public sources below are external signals, not Dealora interviews or pilot results. Review-site aggregates and forum posts are self-selected; competitor product documentation describes capabilities, not independent proof of outcomes.
+
+| Track | Observed evidence | Product requirement / inference |
+|---|---|---|
+| Customer review platforms | [Trustpilot's current Groupon page](https://www.trustpilot.com/review/www.groupon.com) displayed 71,570 reviews and a 3.8 score when checked on 28 Dec 2026. Its review summary praises value and quick purchase/code activation while noting support access, expired-voucher resolution, misleading descriptions and refunds. | Retain simple discovery and fast access, but pair it with precise terms, durable order records and reachable order-linked support. Aggregate score is not a Dealora benchmark. |
+| Customer app stores | No new independently verified app-store review sample was added in this run. Existing Google Play references remain hypotheses to validate, not fresh evidence. | Keep mobile payment interruption, region settings and voucher retrieval in the closed-pilot test plan; do not present old review snippets as new findings. |
+| Customer communities/forums | This run did not establish a new dated customer-community sample with enough corroboration to change the existing requirements. | Continue to test booking non-response, expiry/refund disputes and voucher status clarity with real consenting pilot users. |
+| Merchant communities/forums | Two anecdotal Reddit merchant reports dated 24 May and 1 June 2025 describe alleged commission-term changes/poor economics and a redemption-code process that left a merchant believing payment was delayed. These are individual allegations, not verified platform-wide facts: [commission/terms experience](https://www.reddit.com/r/groupon/comments/1kumvx5), [redemption/payment experience](https://www.reddit.com/r/groupon/comments/1l139rk). | Give each vendor a versioned accepted commission agreement, clear redemption confirmation and transaction-level settlement trace. Do not rely on an informal sales promise or an unlogged redemption step. |
+| Marketplace seller-platform reviews | The Shopify App Store's [Webkul MultiVendor Marketplace review page](https://apps.shopify.com/multi-vendor-marketplace/reviews) showed 367 reviews and 4.7 stars in the captured result, with a positive merchant summary for vendor management, commission rules, seller dashboards, setup and support. A specific older 18 Aug 2023 review alleges payout configuration failure and confusing notifications; the developer response attributes it to missing PayPal payout enablement. These are app-specific opinions, not Dealora outcomes. | Make payout readiness a visible onboarding gate, explain external provider prerequisites, and show per-vendor terms, commissions, payout status and actionable setup errors. |
+| Competitor/product documentation | [Groupon Merchant Center](https://www.groupon.com/merchant/merchant-center) describes campaign controls, voucher caps, booking, invoicing, redemption and customer feedback. [Groupon's redemption guide](https://partner.groupon.com/merchant/blog/how-to-redeem-groupon-vouchers/) explains code/barcode validation and avoiding repeat redemption. [Groupon Booking Tool guide (April 2026)](https://partner.groupon.com/merchant/blog/groupon-booking-tool-guide/) describes calendar, capacity and schedule views. | Treat capacity, booking and redemption as connected operational records. Redemption should create a durable receipt/event and be the only authoritative signal used by subsequent settlement rules. |
+
+A significant strategic signal comes from Groupon's Q3 2026 shareholder letter, published in November 2026: its Trust & Quality section reports that the average rating of new reviews on an independent review site improved from about 2.8 earlier in 2026 to 3.9 in September after customer-service changes, while refunds grew double digits year-over-year and low-quality merchants could be paused. See [Q3 2026 shareholder letter, Trust & Quality section](https://s22.q4cdn.com/731250486/files/content_files/GRPN-Q3-2026-Shareholder-Letter.pdf#page=7). This is company-reported context, not causal proof that any single intervention produced the rating change. It reinforces that quality moderation and fair refund operations are core marketplace controls, not optional support polish.
+
+### Readiness decision and next slice
+
+P0 customer identity, durable orders and immutable offer/price snapshots remain the first launch blocker. The next implementation should still be one API/persistence vertical slice, not a portal-only change:
+
+1. Define the authenticated customer identity source and enforce order ownership at the API boundary.
+2. Create durable order and order-line records with server-derived currency/amount and immutable offer, merchant, terms and price snapshots.
+3. Reject unpublished/expired offers and invalid quantities; ignore/reject client-authoritative totals.
+4. Define idempotent order creation and explicit payment-required/simulated states without creating a provider payment or voucher.
+5. Establish a migration baseline for both SQLite and SQL Server before adding commerce tables; test fresh database creation and upgrade paths.
+6. Add tests for ownership isolation, price tampering, offer edits after order creation, duplicate requests, concurrency and persistence across restart.
+
+Do not begin live payment until the selected launch market, provider credentials, signed webhook verification, reconciliation/refund operations and legal policies are approved and sandbox-tested. Keep demo checkout explicitly simulated.
+
+### Research and pilot limitations
+
+- Merchant-forum evidence is still sparse and anecdotal. Do not infer prevalence from two Reddit posts or turn them into Dealora feedback.
+- No Dealora customer, vendor, Admin or accessibility pilot feedback was available in this run. Do not invent participants, consent, metrics or testimonials.
+- The closed-pilot recommendation remains: consenting customers, vendors, Admin operators and accessibility participants, with privacy-minimized notes and separate feedback after discovery, purchase simulation, booking, redemption simulation and support tasks.
+- Netlify remains manual-only; no deployment workflow was dispatched or changed. No application code, tests or runtime behavior changed in this documentation/research run.
