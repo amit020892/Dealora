@@ -9,3 +9,11 @@
 .detail-group textarea{width:100%;min-height:78px;resize:vertical;padding:12px;border:1px solid #e8dfd6;border-radius:7px;font:12px 'DM Sans'}
 .detail-group label:has(textarea){grid-column:1/-1}
 @media(max-width:650px){.detail-group{grid-template-columns:1fr}.detail-group label:has(textarea){grid-column:auto}}
+
+
+/* Campaign tracker lifecycle filters */
+.campaign-filters{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:9px;margin:0 0 12px}
+.campaign-filters input,.campaign-filters select{min-width:0;width:100%;padding:10px 11px;border:1px solid #eee7df;border-radius:7px;background:#fff;font:12px 'DM Sans'}
+.offer-info .campaign-window{display:block;margin-top:7px;color:#887c70;font-size:10px}
+.status.pending{background:#fff3df;color:#b77a27}
+@media(max-width:560px){.campaign-filters{grid-template-columns:1fr}}
