@@ -80,5 +80,14 @@
   "order.voucherReady": "クーポンはこの確認画面でご確認いただけます。",
   "order.demoPayment": "デモ決済のみです。実際の支払いは発生していません。",
   "detail.ready": "もっと探してみませんか？",
-  "detail.browseAll": "Dealoraで厳選された地域の体験や新しい特典を見つけましょう。"
+  "detail.browseAll": "Dealoraで厳選された地域の体験や新しい特典を見つけましょう。",
+  "availability.live": "現在利用可能",
+  "availability.scheduled": "近日公開",
+  "availability.ended": "オファー終了",
+  "availability.unavailable": "利用不可",
+  "availability.valid": "有効期間",
+  "availability.validUntil": "有効期限",
+  "availability.starts": "開始日",
+  "availability.cartUnavailable": "カート内のオファーは現在利用できません。続行する前に削除してください。",
+  "availability.cartUnavailableCheckout": "カート内のオファーは現在利用できません。カートに戻って削除してください。"
 }

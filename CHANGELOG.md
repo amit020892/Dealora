@@ -9,6 +9,10 @@ https://github.com/amit020892/Dealora/releases
 
 ## Unreleased
 
+### Added
+- Coordinated offer-lifecycle visibility across the customer, Admin and vendor portals: customers see localized availability and validity dates with unavailable offers blocked from cart/checkout; Admins can search and filter campaigns by review and lifecycle state; vendors can search and track their own campaign states and date windows.
+
+
 ### Documentation
 - Add the 28 December market-readiness reassessment with current customer-review, merchant-forum, seller-platform and competitor evidence; reaffirm the P0 durable-order slice and research limitations. Documentation only; no application behavior changed.
 

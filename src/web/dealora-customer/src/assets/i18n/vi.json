@@ -80,5 +80,14 @@
   "order.voucherReady": "Voucher của bạn đã sẵn sàng trong xác nhận này.",
   "order.demoPayment": "Chỉ là thanh toán mô phỏng — không có khoản tiền thật nào được thu.",
   "detail.ready": "Bạn muốn khám phá thêm?",
-  "detail.browseAll": "Khám phá trải nghiệm địa phương được tuyển chọn và ưu đãi mới trên Dealora."
+  "detail.browseAll": "Khám phá trải nghiệm địa phương được tuyển chọn và ưu đãi mới trên Dealora.",
+  "availability.live": "Đang có sẵn",
+  "availability.scheduled": "Sắp mở bán",
+  "availability.ended": "Ưu đãi đã kết thúc",
+  "availability.unavailable": "Không khả dụng",
+  "availability.valid": "Có hiệu lực",
+  "availability.validUntil": "Có hiệu lực đến",
+  "availability.starts": "Bắt đầu",
+  "availability.cartUnavailable": "Một hoặc nhiều ưu đãi trong giỏ hàng không còn khả dụng. Vui lòng xóa trước khi tiếp tục.",
+  "availability.cartUnavailableCheckout": "Ưu đãi trong giỏ hàng không còn khả dụng. Hãy quay lại giỏ hàng và xóa ưu đãi đó."
 }

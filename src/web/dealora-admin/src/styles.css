@@ -14,3 +14,12 @@
 .detail-group>*{min-width:0}
 .offer-form .detail-group{grid-column:1/-1}
 @media(max-width:760px){.detail-group{grid-template-columns:1fr}.detail-group textarea{grid-column:auto}}
+
+
+/* Campaign lifecycle filters and date visibility */
+.offer-filters{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px;margin:14px 0}
+.offer-filters input,.offer-filters select{padding:10px 12px;border:1px solid #e2e7eb;border-radius:7px;background:#fff;font:12px 'DM Sans';min-width:0}
+.offer-row-main{flex:1;min-width:0}
+.offer-row .campaign-dates{font-size:10px;color:#6e7b86}
+.status.rejected{color:#b54b3e;background:#fff0ed}
+@media(max-width:620px){.offer-filters{grid-template-columns:1fr}.offer-row{align-items:flex-start;gap:8px}.offer-row .actions{flex-wrap:wrap;justify-content:flex-end}}

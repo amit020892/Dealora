@@ -342,3 +342,14 @@ Do not begin live payment until the selected launch market, provider credentials
 - No Dealora customer, vendor, Admin or accessibility pilot feedback was available in this run. Do not invent participants, consent, metrics or testimonials.
 - The closed-pilot recommendation remains: consenting customers, vendors, Admin operators and accessibility participants, with privacy-minimized notes and separate feedback after discovery, purchase simulation, booking, redemption simulation and support tasks.
 - Netlify remains manual-only; no deployment workflow was dispatched or changed. No application code, tests or runtime behavior changed in this documentation/research run.
+
+
+## 7. Portal delivery update — 28 December 2026
+
+A coordinated offer-lifecycle usability slice has now been implemented in all three web portals:
+
+- **Customer marketplace:** offer cards and detail pages show availability state and validity dates when the API supplies them. Upcoming offers are visible as coming soon but cannot be added to cart or purchased. Expired/unavailable offers are excluded from the active discovery list, and cart/checkout rechecks availability before proceeding. New customer-facing availability and cart messages are translated in English, Hindi, Japanese, Vietnamese and Indonesian.
+- **Admin portal:** campaign management now supports search and filters for needs-review, live, scheduled, expired and rejected offers. Each row shows its campaign date window and derived lifecycle state; existing approval/rejection actions remain intact.
+- **Vendor/partner portal:** the campaign tracker now supports search and lifecycle filters, and shows each vendor's own offer status and active date window. Existing vendor-scoped API access is unchanged.
+
+This slice uses existing offer status and date fields; it does not add a new order, payment or voucher backend. Availability checks in the browser improve clarity but are not a substitute for server-side validation at a future order/payment boundary. Checkout remains simulated. The changes are pending pull-request CI and review before being considered merged.
