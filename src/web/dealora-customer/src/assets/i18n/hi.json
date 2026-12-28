@@ -80,5 +80,14 @@
   "order.voucherReady": "आपके वाउचर इस पुष्टि में उपलब्ध हैं।",
   "order.demoPayment": "यह केवल डेमो भुगतान है — कोई वास्तविक भुगतान नहीं हुआ।",
   "detail.ready": "और खोजने के लिए तैयार हैं?",
-  "detail.browseAll": "Dealora पर चुने हुए स्थानीय अनुभव और नए ऑफ़र देखें।"
+  "detail.browseAll": "Dealora पर चुने हुए स्थानीय अनुभव और नए ऑफ़र देखें।",
+  "availability.live": "अभी उपलब्ध",
+  "availability.scheduled": "जल्द उपलब्ध",
+  "availability.ended": "ऑफ़र समाप्त",
+  "availability.unavailable": "उपलब्ध नहीं",
+  "availability.valid": "मान्य",
+  "availability.validUntil": "तक मान्य",
+  "availability.starts": "शुरू होगा",
+  "availability.cartUnavailable": "आपके कार्ट में एक या अधिक ऑफ़र अब उपलब्ध नहीं हैं। आगे बढ़ने से पहले उन्हें हटाएँ।",
+  "availability.cartUnavailableCheckout": "आपके कार्ट का एक ऑफ़र अब उपलब्ध नहीं है। कार्ट में लौटें और उसे हटाएँ।"
 }
