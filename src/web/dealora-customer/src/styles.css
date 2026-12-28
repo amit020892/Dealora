@@ -250,3 +250,5 @@
 .detail-validity{font-size:12px}
 .detail-availability{margin-top:8px}
 .card-add-button:disabled,.detail-summary-actions button:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25)}
+
+.availability-error{margin:8px 0 0;color:#b54b3e;font-size:12px;font-weight:700}
