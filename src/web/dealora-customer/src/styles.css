@@ -239,3 +239,14 @@
   .carousel-shell .related-carousel{scroll-behavior:auto}
   .rail-arrow{transition:none}
 }
+
+
+/* Offer lifecycle clarity */
+.availability-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:6px 9px;border-radius:999px;background:#e8f6ee;color:#23784d;font-size:10px;font-weight:800;letter-spacing:.2px}
+.offer-image .availability-badge{position:absolute;left:13px;top:48px}
+.availability-badge.scheduled{background:#fff3dc;color:#98651d}
+.availability-badge.unavailable{background:#f2eeee;color:#766c68}
+.offer-validity{margin:8px 0 0;color:#81776e;font-size:11px;font-weight:600}
+.detail-validity{font-size:12px}
+.detail-availability{margin-top:8px}
+.card-add-button:disabled,.detail-summary-actions button:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25)}
