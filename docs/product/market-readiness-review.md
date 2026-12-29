@@ -1,6 +1,6 @@
 # Dealora market-readiness review
 
-**Review date:** 25 December 2026  
+**Review date:** 29 December 2026  
 **Repository reviewed:** [amit020892/Dealora](https://github.com/amit020892/Dealora)  
 **Scope:** Customer storefront, Admin portal, vendor portal, API, commerce lifecycle, delivery and operational readiness.
 
@@ -353,3 +353,61 @@ A coordinated offer-lifecycle usability slice has now been implemented in all th
 - **Vendor/partner portal:** the campaign tracker now supports search and lifecycle filters, and shows each vendor's own offer status and active date window. Existing vendor-scoped API access is unchanged.
 
 This slice uses existing offer status and date fields; it does not add a new order, payment or voucher backend. Availability checks in the browser improve clarity but are not a substitute for server-side validation at a future order/payment boundary. Checkout remains simulated. The changes are pending pull-request CI and review before being considered merged.
+
+
+## 7. Daily reassessment — 29 December 2026
+
+### Repository, CI and portal inspection
+
+- The current `main` head is [9d8e853](https://github.com/amit020892/Dealora/commit/9d8e853223083eb8c70acb08458f42c3d63f510f), which merged [PR #25](https://github.com/amit020892/Dealora/pull/25) on 28 December 2026.
+- PR #25 delivered a coordinated offer-lifecycle slice across all three portals: customer availability/validity and cart guards with English, Hindi, Japanese, Vietnamese and Indonesian messages; Admin campaign search/lifecycle filters; and vendor-scoped campaign search/lifecycle filters. This is now merged, not pending.
+- Main-branch CI for the merge completed successfully: [Build run 52239367657](https://github.com/amit020892/Dealora/actions/runs/52239367657), [Unit Tests run 52239367776](https://github.com/amit020892/Dealora/actions/runs/52239367776), and the existing GitHub Pages demo workflow [run 52239367744](https://github.com/amit020892/Dealora/actions/runs/52239367744). The Pages update followed the existing workflow. No Netlify workflow was run.
+- No open PRs were returned by the repository-scoped open-PR search. The GitHub Releases API returned an empty list; no release has been published.
+- Re-inspected `src/web/dealora-customer`, `src/web/dealora-admin`, `src/web/dealora-partner`, the .NET API, EF model/context, API tests and Build/Unit Tests/Netlify workflows. All three web workspaces remain separate Angular 20 applications.
+- **P0 implementation blocker confirmed:** the customer storefront still has no customer sign-in/account flow wired to an authenticated customer identity. The Development demo login only issues Admin and Vendor roles; the API fallback policy requires authentication, but there is no customer account/order endpoint. `DealoraDbContext` currently exposes categories, offers, agents, vendors, invitations and applications, not customer accounts or orders. The customer checkout remains simulated.
+- **Migration prerequisite refined:** SQL Server uses EF Core migrations (initial marketplace and offer-details migrations are present), while SQLite startup still calls `EnsureCreated` and applies hand-written schema adjustments. The task is not to invent a migration baseline from scratch; it is to make SQLite upgrades repeatable and aligned with the existing EF model/migration history, then test both providers.
+- PR #25's browser-side availability guards are helpful UX but are not server-side order validation. Do not mark P0 ordering as complete based on those guards.
+
+### Fresh public evidence — checked 29 December 2026
+
+These are third-party public observations and competitor documentation, not Dealora interviews or pilot feedback. Individual reviews and forum posts are self-selected and anecdotal; app-store aggregates are platform snapshots, not a representative survey.
+
+| Track | Observed evidence and source | Product requirement / inference |
+|---|---|---|
+| Customer review platforms | [Groupon Trustpilot](https://www.trustpilot.com/review/www.groupon.com) currently displays a 3.8 score and more than 71,000 reviews in the search snapshot. Its review summary praises savings, quick purchases and code activation, while noting support access, expired-voucher resolution, misleading descriptions and refunds. | Preserve fast discovery and purchase, but make offer terms precise and provide a reachable, order-linked support/refund route. Do not use competitor scores as a Dealora target or claim causation from reviews. |
+| Customer app stores | [Google Play Groupon listing](https://play.google.com/store/apps/details?id=com.groupon) showed a 4.0 rating and about 1.73 million reviews in the India-localized result. Individual displayed reviews include an April 17 2026 report of a PayPal processing loop, an August 4 2026 report of country-switching friction, a June 14 2026 report of voucher-screen crashes, and a July 30 2026 report alleging repeated charges/refund difficulty. Other reviews praise easy discovery and convenience. | Use durable order/payment attempt identifiers, idempotency and explicit pending/failed states; make country/region changes predictable; ensure voucher access is not dependent on a fragile single screen. These are competitor-app anecdotes, not Dealora defects. |
+| Customer communities/forums | [22 December 2026 Reddit thread](https://www.reddit.com/r/groupon/comments/1yrbl6c) describes a buyer unable to reach a merchant to book and difficulty getting a clear refund answer near expiry. A [1 July 2026 travel-voucher thread](https://www.reddit.com/r/groupon/comments/1ukkjgo) alleges a service was treated as rendered despite no confirmed itinerary. | Booking request/response history, merchant response deadlines, customer-visible evidence and a human dispute path should be tied to an order. Distinguish survey/form submission from actual service delivery. |
+| Merchant communities/forums | A [24 December 2026 merchant post](https://www.reddit.com/r/groupon/comments/1ysq7yr) alleges a campaign was sold without the merchant's knowledge and that descriptions/commission terms had changed. A [29 July 2026 merchant post](https://www.reddit.com/r/groupon/comments/1va4b3v) alleges redeemed vouchers were not followed by expected payouts. A [1 June 2025 redemption discussion](https://www.reddit.com/r/groupon/comments/1l139rk) describes confusion about the merchant-side redemption step. These are allegations by individual posters, not independently verified facts. | Require vendor approval of every campaign version and commission schedule; preserve an immutable accepted-terms record; make redemption receipt and settlement status traceable from one transaction ledger. |
+| Marketplace vendor/seller-platform reviews | [Webkul MultiVendor Shopify reviews](https://apps.shopify.com/multi-vendor-marketplace/reviews) show positive feedback around seller dashboards, flexible commissions, marketplace operations and support; a specific older review reports payout setup and notification complexity. [Shipturtle Multi-Vendor reviews](https://apps.shopify.com/reviews/2376477) include a 28 September 2026 positive account of onboarding, commission rules, payout calculation and invoicing managed in one workspace. These are app-specific reviews, not proof of Dealora demand. | Prioritize clear onboarding, per-vendor accepted terms, payout prerequisites, ledger-backed statements and actionable payout errors rather than an unverified “paid” label. |
+| Competitor/product documentation | [Groupon Merchant Center](https://partner.groupon.com/merchant/merchant-center/) describes campaign editing, capacity limits, booking, invoicing, redemption and customer feedback. [Groupon Merchant FAQ](https://partner.groupon.com/merchant/frequently-asked-questions/) describes campaign caps, pausing, booking, voucher validation and refund handling. | Model offer capacity and booking constraints server-side; connect order, payment, voucher, redemption and settlement records with explicit state transitions and audit history. |
+
+### Repeated themes and positive signals
+
+**Observed qualitative pain points:** unclear refund escalation; merchant non-response; ambiguous proof of service/redemption; payment processing and duplicate-charge allegations; merchant concern about campaign/commission changes; payout setup and status ambiguity.
+
+**Observed positive signals:** customers value savings, variety and quick discovery; sellers value a unified operations workspace, transparent commission/payout calculations, guided onboarding and responsive human support.
+
+**Inference for Dealora:** immutable terms and financial traceability should be foundational. Customer support needs access to a coherent order/booking/redemption timeline; merchants need an equally clear record of what they approved and what qualifies for settlement. Public sources are hypotheses for product design, not direct Dealora user research.
+
+### Implementation decision and safety gate
+
+The next engineering slice remains P0 customer identity plus durable orders and immutable offer/price snapshots. It is not yet implementation-ready until the customer identity contract is made explicit. Current Development demo login has only Admin and Vendor roles; adding a browser-generated customer ID or trusting an email submitted by the client would create an account-takeover/order-disclosure risk. Do not use that shortcut.
+
+Before coding the cross-portal order slice:
+
+1. Define the production customer subject/issuer/audience contract and a safe local-demo customer authentication path that is isolated from Admin/Vendor credentials and unavailable in production.
+2. Persist a customer account keyed by a validated immutable identity subject; never authorize orders by an email or customer ID supplied in the request body.
+3. Add durable orders and lines with server-calculated totals and immutable offer, merchant, currency, price and terms snapshots.
+4. Use an idempotency key scoped to the authenticated customer and define duplicate/retry behavior.
+5. Expose customer-owned order history, Admin order operations/read-only audit context, and vendor-scoped order-line visibility only after authorization and privacy rules are defined. Keep payment and voucher status explicitly simulated/not issued.
+6. Align SQLite migration/upgrade behavior with EF Core migrations and retain SQL Server compatibility; test fresh creation and upgrades on both providers.
+7. Add integration tests for anonymous denial, customer-to-customer isolation, Admin/Vendor boundaries, vendor-to-vendor isolation, price tampering, post-order offer edits, idempotency and persistence.
+
+No safe implementation was committed in this run: the repository does not yet have the customer identity contract needed to protect order ownership, and a client-only checkout change would be superficial and unsafe. PR #25 already provides the latest coordinated user-visible change across all three portals; the next order slice should extend all three together after the identity prerequisite is resolved.
+
+### Pilot, deployment and release
+
+- No Dealora customer, vendor, Admin or accessibility pilot feedback was available. Continue to recommend a consented closed pilot across those four participant groups after simulated order, support and voucher journeys are testable. Minimize and anonymize notes; record explicit consent and separate observation from interpretation.
+- Checkout remains simulated. No payment provider or production processing was activated.
+- Netlify remains `workflow_dispatch` only; it was not dispatched or modified. GitHub Pages ran only through its existing workflow after the successful merge.
+- No release was created; no version was incremented because no new product change was merged in this run.
