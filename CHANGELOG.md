@@ -9,6 +9,9 @@ https://github.com/amit020892/Dealora/releases
 
 ## Unreleased
 
+### Documentation
+- Add the 29 December market-readiness reassessment with fresh customer app-store, customer-community, merchant-community and seller-platform evidence; correct the status of merged PR #25 and document the customer-identity/migration prerequisites for the P0 order slice. No application behavior changed.
+
 ### Added
 - Coordinated offer-lifecycle visibility across the customer, Admin and vendor portals: customers see localized availability and validity dates with unavailable offers blocked from cart/checkout; Admins can search and filter campaigns by review and lifecycle state; vendors can search and track their own campaign states and date windows.
 
