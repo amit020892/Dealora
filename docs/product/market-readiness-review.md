@@ -411,3 +411,77 @@ No safe implementation was committed in this run: the repository does not yet ha
 - Checkout remains simulated. No payment provider or production processing was activated.
 - Netlify remains `workflow_dispatch` only; it was not dispatched or modified. GitHub Pages ran only through its existing workflow after the successful merge.
 - No release was created; no version was incremented because no new product change was merged in this run.
+
+
+## 7. Daily reassessment — 30 December 2026
+
+### Repository and delivery evidence
+
+- Reviewed the public repository on 30 December. The latest main commit is `4605bce4` (merge of PR #26, 29 December 2026). The previous report's PR #26 is now merged; there are no open pull requests at this review.
+- Main-branch Build and Unit Tests for `4605bce4` both completed successfully: [Build](https://github.com/amit020892/Dealora/actions/runs/52466716519) and [Unit Tests](https://github.com/amit020892/Dealora/actions/runs/52466716421).
+- No GitHub Releases are published. No release or version bump is justified by this documentation-only reassessment.
+- Re-inspected the customer, Admin and partner Angular workspaces and the shared API models/endpoints. The customer checkout remains explicitly simulated and collects checkout contact fields in the browser; these are not a durable customer account or trusted identity. The API's marketplace model currently has Category, Offer and vendor/onboarding entities, but no customer/order/payment/voucher aggregate. Admin offer operations are under an Admin-only route group; partner offer reads and submissions are scoped by the vendor identity claim.
+- The API currently uses SQLite `EnsureCreated` plus custom schema initialization in the demo path, while non-SQLite providers use EF migrations. A migration baseline and tested upgrade path are required before durable commerce entities are introduced. The three Angular workspaces are independent and must remain so.
+- This review did not modify application code or workflows. No Netlify workflow was dispatched or altered.
+
+### Fresh public research — 30 December 2026
+
+Public reviews and forum posts below are external, self-selected observations, not Dealora interviews or pilot feedback.
+
+| Track | Observed public evidence | Product inference / requirement |
+|---|---|---|
+| Customer review platform | [Trustpilot Groupon page](https://www.trustpilot.com/review/www.groupon.com), accessed 30 Dec, displays 71,612 reviews and a 3.8 TrustScore. Its generated recent-review summary praises value and intuitive purchases but notes difficult support and long response times. Individual dated reviews describe merchant refusal/limited capacity and refund-to-credit dissatisfaction. | Keep offer capacity and redemption conditions explicit; provide an order-linked human escalation path and transparent refund status/policy. Do not treat the platform score as a Dealora target or representative sample. |
+| App store | [Google Play Groupon listing](https://play.google.com/store/apps/details?hl=en_IN&id=com.groupon), accessed 30 Dec, displays 4.5 and approximately 16.5 lakh reviews in the India listing. Individual reviews dated 17 Apr and 30 Jul 2026 report a payment processing loop/failed payment and alleged repeated charges; another dated 14 Jun 2026 reports a voucher screen loading/crashing issue. Other reviewers praise local discovery and convenience. | Require provider-confirmed payment state, idempotent attempts, visible pending/failure states, reconciliation, and a resilient customer voucher view. These are anecdotal reports, not measured incident rates. |
+| Customer community | [Reddit customer thread, 29 Dec 2026](https://www.reddit.com/r/groupon/comments/1ywlrnk/groupon_stole_my_money/) describes an unreachable merchant and refund escalation concerns. [Reddit customer thread, 22 Dec 2026](https://www.reddit.com/r/groupon/comments/1yrbl6c/why_is_groupon_so_bad_now_unresponsive_merchant/) describes repeated unanswered booking attempts and difficulty reaching a human. | Record booking contact attempts and merchant response deadlines; let customers open a case against a purchase and see its evidence/status history. Do not infer prevalence from individual posts. |
+| Merchant community | The same public discussions include merchant-side allegations about unauthorized listing/sales and funds not being remitted; these are unverified allegations in a thread, not established facts. [Groupon merchant payout and campaign explanation](https://partner.groupon.com/merchant/how-groupon-works/) describes payment held until redemption/refund and payout after redeemed service. | Require vendor authorization and offer-approval records, immutable redemption events, commission terms accepted by the vendor, and a traceable settlement ledger before any real transaction. |
+| Marketplace seller-platform reviews | [Shopify App Store Webkul MultiVendor reviews](https://apps.shopify.com/multi-vendor-marketplace/reviews?search_id=53680338-a1a6-4b21-90ef-b264a19632aa), accessed 30 Dec, displays 368 reviews and 4.7. A dated 28 Oct 2026 review praises the seller-management scope and support while describing a Stripe checkout issue. The page's generated summary highlights vendor management, commission rules, seller dashboards and onboarding/support. | Seller operations should connect offers, orders, commissions, payouts and support in one vendor-scoped experience; payment integration needs clear error and reconciliation handling. App ratings are not comparable across products or markets. |
+| Competitor/product documentation | [Groupon Merchant Center](https://partner.groupon.com/merchant/merchant-center/) documents campaign editing, voucher caps, booking, invoicing and customer feedback. [Groupon redemption guide](https://partner.groupon.com/merchant/blog/how-to-redeem-groupon-vouchers/) describes code/barcode redemption and marking a voucher to prevent reuse. [Groupon FAQ](https://partner.groupon.com/merchant/frequently-asked-questions/) documents capacity caps, pausing, and 90%-sold notifications. [Groupon Booking Tool guide](https://partner.groupon.com/merchant/blog/groupon-booking-tool-guide/) describes calendar, capacity and schedule views. | Keep booking capacity and voucher quantity as separate controls; pause only new sales while honoring existing purchases; make redemption atomic and observable; notify vendors before capacity is exhausted. |
+
+### Readiness decision and next vertical slice
+
+The highest-priority blocker remains P0 #1: trusted customer identity, durable orders and immutable offer/price snapshots. The current repository does not yet expose a production customer authentication/account flow or order aggregate. It would be unsafe to create orders using the email/name fields currently submitted by the demo checkout, because browser-supplied contact details are not proof of customer identity or order ownership.
+
+Before implementing the order slice, settle the customer identity/session contract and test setup, then add:
+1. server-derived customer subject and ownership checks;
+2. durable order and line entities with immutable offer, merchant, currency, unit-price, discount, tax/fee (when applicable), and terms snapshots;
+3. server-side price calculation and idempotent order creation;
+4. Admin order lookup/actions with explicit audit trail and no customer-secret exposure;
+5. vendor-only visibility of their own order lines, with no access to other vendors' lines;
+6. customer order history and clearly simulated payment status until provider integration is sandbox-validated;
+7. SQLite and SQL Server migration tests, API integration tests, cross-customer and cross-vendor authorization tests, concurrency/idempotency tests, and browser tests.
+
+This is not ready to implement safely as a UI-only change. A coordinated three-portal order slice should be delivered once the identity and persistence contracts are implemented together. No real payments or production processing are authorized by this review.
+
+### Pilot and evidence limitations
+
+Retain the closed-pilot recommendation: consenting customers, vendors, Admin operators and accessibility participants should test discovery, purchase comprehension, booking, voucher access/redemption, refunds, moderation and payout clarity. Collect only necessary data, record consent for research/public quotation separately, and publish no identifiable feedback without explicit permission. No Dealora pilot interviews or metrics were available in this review.
+
+
+## 8. Daily reassessment — 31 December 2026
+
+### Repository and CI verification
+
+- Rechecked the public repository on 31 December. The default branch is `main`; the latest main commit at the start of this review is `4605bce4` (merge of PR #26). PR #27 remains open at head `8e6faae9`.
+- PR #27's Build (run 52665402923) and Unit Tests (run 52665402951) both completed successfully for head `8e6faae9`. The latest main-branch checks previously recorded for `4605bce4` passed; no release is published.
+- Re-inspected all three independent Angular application roots and package manifests, plus the backend project/test/Functions roots. Customer, Admin and partner applications remain separate; no production order or voucher aggregate was found in the existing readiness assessment. This run did not change application code.
+
+### Fresh public evidence — 31 December 2026
+
+These are public, self-selected competitor observations, not Dealora customer/vendor interviews, and individual allegations are not independently verified.
+
+| Track | Observed evidence | Product requirement / inference |
+|---|---|---|
+| Customer review platform | [Groupon Trustpilot](https://www.trustpilot.com/review/www.groupon.com), accessed 31 Dec, displayed 71,638 reviews and a 3.8 TrustScore. Its recent-review summary praises value and intuitive purchases while noting difficulty reaching support and slow responses. | Keep value and discovery strong, but attach an accessible, human-escalation support route to each durable order; show refund status and next action. The score is not a Dealora benchmark. |
+| Customer app store | [Google Play Groupon India](https://play.google.com/store/apps/details?hl=en-IN&id=com.groupon), accessed 31 Dec, displayed 4.5 stars and about 17.3 lakh reviews; listing updated 11 Dec 2026 and describes purchase/redemption and customer reviews. This listing metadata is not a sample of individual complaints. | Test interrupted mobile journeys, persistent voucher access and clear payment state; do not infer incident rates from the store rating. |
+| Customer communities | [Reddit discussion, 22–30 Dec 2026](https://www.reddit.com/r/groupon/comments/1yrbl6c/why_is_groupon_so_bad_now_unresponsive_merchant/) describes unanswered booking attempts, difficulty obtaining human support and a later merchant-side comment alleging unauthorized relisting/price changes. [Reddit discussion, 29 Dec](https://www.reddit.com/r/groupon/comments/1ywlrnk/groupon_stole_my_money/) describes an unreachable merchant and refund escalation. | Track booking contact attempts, merchant response deadlines, customer case status and evidence. Preserve a clear separation between merchant and marketplace refund responsibilities. |
+| Merchant communities | The 30 Dec merchant-side comment in the [22–30 Dec thread](https://www.reddit.com/r/groupon/comments/1yrbl6c/why_is_groupon_so_bad_now_unresponsive_merchant/) alleges campaigns/prices changed or products relisted without consent and difficulty getting funds/removal. Treat as an unverified anecdote, not an established fact. | Require vendor approval/version records for every published offer and material edit, immutable commission terms, takedown audit, and transaction-level settlement records. |
+| Marketplace seller-platform reviews | [Shopify App Store Webkul MultiVendor](https://apps.shopify.com/multi-vendor-marketplace), accessed 31 Dec, showed 363 reviews and 4.7; generated merchant summary praises seller management, commission rules, dashboards, setup and support. | Connect vendor onboarding, orders, commissions, payouts and support in one vendor-scoped workflow. This generated summary is not an independent audit and the rating is not comparable to Dealora. |
+| Competitor/product documentation | [Groupon Merchant Center](https://www.groupon.com/merchant/merchant-center/) describes campaign editing, voucher caps, capacity, booking, invoicing and feedback. [Groupon voucher redemption guide](https://partner.groupon.com/merchant/blog/how-to-redeem-groupon-vouchers/) explains code/barcode validation and duplicate-use prevention. [Groupon FAQ](https://partner.groupon.com/merchant/frequently-asked-questions/) explains redemption, pending/rejected voucher states and payment implications. | Keep offer quantity and booking capacity distinct; require payment-confirmed eligibility before issuing vouchers; use atomic one-time redemption with an audit receipt and explicit pending/rejected/refunded states. |
+
+### Readiness and delivery decision
+
+P0 #1 remains the highest blocker: trusted customer identity, durable orders and immutable offer/price snapshots. No customer identity or order aggregate was added in this documentation-only run. The existing demo checkout's browser-entered contact fields must not be treated as authenticated ownership. The next implementation must establish a trusted customer subject and safe local-demo authentication contract, then deliver a single integrated slice across customer order history, Admin order oversight and vendor-scoped order lines with server-side price snapshots and cross-role isolation tests.
+
+The three-portal daily feature requirement was not satisfied in this run: no customer, Admin or partner application behavior changed. Avoiding disconnected UI-only work is safer than representing mock order data as commerce. The next engineering run must prioritize a genuinely shared backend/API contract and role-specific portal surfaces; if identity cannot be made safe, report the exact blocker rather than fabricate an order workflow.
+
+No Dealora pilot feedback was available. Continue the closed pilot recommendation with consenting customers, vendors, Admin operators and accessibility participants; record consent separately for research notes and any public quotation. No real payments, production processing, Netlify deployment, version bump or release is authorized by this research update.

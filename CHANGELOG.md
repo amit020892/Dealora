@@ -10,6 +10,12 @@ https://github.com/amit020892/Dealora/releases
 ## Unreleased
 
 ### Documentation
+- Add the 31 December market-readiness reassessment with refreshed customer review/app-store metadata, customer and merchant community discussion, seller-platform reviews and current Groupon merchant documentation. Record evidence limitations and confirm the three-portal feature requirement remains outstanding; no application behavior changed.
+
+### Documentation
+- Add the 30 December market-readiness reassessment with current customer review, app-store, customer-community, merchant-community, seller-platform and Groupon product evidence; verify PR #26 merge and main CI; reconfirm the customer-identity/order and database migration prerequisites. No application behavior changed.
+
+### Documentation
 - Add the 29 December market-readiness reassessment with fresh customer app-store, customer-community, merchant-community and seller-platform evidence; correct the status of merged PR #25 and document the customer-identity/migration prerequisites for the P0 order slice. No application behavior changed.
 
 ### Added
