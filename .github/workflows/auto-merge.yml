@@ -1,0 +1,54 @@
+name: Auto merge after CI
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+concurrency:
+  group: auto-merge-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  wait-for-ci-and-merge:
+    if: github.event.pull_request.draft == false && github.event.pull_request.user.login == 'amit020892'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Wait for required project CI checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          deadline=$((SECONDS + 2400))
+          while (( SECONDS < deadline )); do
+            checks="$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state 2>/dev/null || echo '[]')"
+            required="$(jq '[.[] | select(.name == "Build" or .name == "Unit Tests")]' <<< "$checks")"
+            count="$(jq 'length' <<< "$required")"
+            if (( count >= 2 )); then
+              if jq -e 'all(.[]; .state == "SUCCESS")' <<< "$required" >/dev/null; then
+                echo "Build and Unit Tests have passed."
+                break
+              fi
+              if jq -e 'any(.[]; .state == "FAILURE" or .state == "ERROR" or .state == "CANCELLED" or .state == "TIMED_OUT")' <<< "$required" >/dev/null; then
+                echo "::error::A required CI check failed. Fix the PR and push again; no merge was performed."
+                exit 1
+              fi
+            fi
+            sleep 15
+          done
+          if (( SECONDS >= deadline )); then
+            echo "::error::Timed out waiting for Build and Unit Tests."
+            exit 1
+          fi
+      - name: Merge only after successful CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash
