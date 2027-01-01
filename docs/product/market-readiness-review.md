@@ -485,3 +485,39 @@ P0 #1 remains the highest blocker: trusted customer identity, durable orders and
 The three-portal daily feature requirement was not satisfied in this run: no customer, Admin or partner application behavior changed. Avoiding disconnected UI-only work is safer than representing mock order data as commerce. The next engineering run must prioritize a genuinely shared backend/API contract and role-specific portal surfaces; if identity cannot be made safe, report the exact blocker rather than fabricate an order workflow.
 
 No Dealora pilot feedback was available. Continue the closed pilot recommendation with consenting customers, vendors, Admin operators and accessibility participants; record consent separately for research notes and any public quotation. No real payments, production processing, Netlify deployment, version bump or release is authorized by this research update.
+
+
+## 8. Daily reassessment — 1 January 2027
+
+### Current public evidence and launch-market implications
+
+This refresh distinguishes public observations from product inference. Competitor reviews and forum posts are self-selected and are not Dealora customer interviews or pilot feedback.
+
+| Track | Observed evidence (accessed 1 Jan 2027) | Product inference / requirement |
+|---|---|---|
+| Customer review platforms | [Groupon Trustpilot](https://www.trustpilot.com/review/www.groupon.com) remains a large public review corpus; reviews are mixed and should be sampled by topic/date rather than treating an aggregate score as representative. | Track refund resolution, merchant fulfilment and support outcomes separately; do not set a target based on competitor ratings. |
+| Customer app stores | [Groupon Google Play](https://play.google.com/store/apps/details?id=com.groupon) includes a 30 July 2026 review alleging multiple charges after checkout errors and a 14 June 2026 report of a voucher screen loading loop. These are individual allegations, not incident-rate evidence. | Payment attempts need idempotency and provider reconciliation; voucher retrieval must survive refreshes and transient network failures. |
+| Customer communities | [Reddit: unresponsive merchant and refund escalation (22 Dec 2026)](https://www.reddit.com/r/groupon/comments/1yrbl6c/why_is_groupon_so_bad_now_unresponsive_merchant/) and [merchant-cancelled trip/refund dispute (2 Dec 2026)](https://www.reddit.com/r/groupon/comments/1yapfcd/beware-merchant-canceled-groupon-refusing/) describe difficulty obtaining service and original-payment refunds. | Record booking contact attempts, merchant response deadlines, cancellation reason, refund method and customer-visible case history. |
+| Merchant communities / merchant app | [Groupon Merchants Google Play](https://play.google.com/store/apps/details?id=com.groupon.redemption) shows a 2.6 rating and approximately 4.01K reviews in the captured listing; its stated core jobs are scanning/redeeming vouchers and viewing customer feedback. Individual reviews include older complaints about mobile layout and campaign-management usability. | Merchant redemption must be fast and usable on small screens; expose redemption receipt, campaign state and support path. The displayed rating is not proof of specific defect prevalence. |
+| Marketplace vendor/seller-platform | [Webkul MultiVendor Shopify reviews](https://apps.shopify.com/multi-vendor-marketplace/reviews) and [Shipturtle reviews](https://apps.shopify.com/reviews/2376477) surface seller management, commission rules, onboarding, payout calculation and invoicing as important capabilities. | Connect vendor onboarding, approved terms, commission calculation and payout statement in one vendor-scoped workflow. |
+| Competitor product documentation | [Groupon Merchant FAQ](https://partner.groupon.com/merchant/frequently-asked-questions/) explains voucher redemption, duplicate-use prevention, refund requests and payment timing. [Groupon pricing](https://partner.groupon.com/merchant/pricing/) describes agreed commission, redemption-linked settlement and voucher caps. | Preserve a traceable order → voucher → redemption → commission → settlement chain. Never mark a vendor as paid merely because a payout was requested. |
+
+### Payment-provider selection is a launch-market gate
+
+[Stripe Connect marketplace documentation](https://stripe.com/connect/marketplaces) describes connected-account onboarding, verification, fee collection and payouts. However, [Stripe's India marketplace support page](https://support.stripe.com/questions/stripe-india-support-for-marketplaces) currently states that Stripe services in India are invite-only and lists restrictions: separate charges and transfers and standalone transfers are not supported for all India Connect configurations, and some capabilities require contacting sales.
+
+**Decision:** do not assume Stripe Connect is available or suitable for Dealora's India-first scenario. The operating country, legal entity, marketplace funds flow, merchant-of-record/agency model, refund liability, tax treatment and settlement model must be confirmed before selecting a provider. Obtain written provider eligibility and capability confirmation for the exact flow. This is a blocker to provider-specific implementation, not a reason to add a fake or generic payment adapter and claim readiness.
+
+### Implementation and delivery status
+
+- PR #27 (market-readiness documentation) was merged on 1 January 2027 as `2e7622c7810a929e83a9ab74d780e73187a24bdf`. Its PR Build and Unit Tests passed before merge; main-branch Build and Unit Tests were queued immediately after merge at the time of this entry.
+- Re-inspected `src/backend/Dealora.Api/Program.cs` and `Data/DealoraDbContext.cs`: Development demo login currently issues Admin or Vendor tokens; there is no customer role/account issuance path. The DbContext has no Customer or Order sets. Do not authorize customer orders using a submitted email or browser-generated identifier.
+- The API already has a default authenticated fallback policy, an Admin policy and a separate VendorBearer policy. A customer identity contract must be designed without weakening these boundaries or allowing Admin registration.
+- The three independent Angular workspaces remain present. No customer, Admin or vendor feature was added in this reassessment. The daily coordinated three-portal feature requirement remains outstanding and must be met by the next safe implementation slice, not by unrelated UI-only edits.
+- The Netlify workflow was inspected and remains `workflow_dispatch` only. No deployment was dispatched or modified.
+
+### Next implementation gate
+
+Before building the coordinated P0 order slice, define a trusted customer identity subject/issuer/audience contract and a Development-only demo customer path that is distinct from Admin/Vendor authentication and cannot run in production. Then implement durable customer accounts, immutable offer/price/terms snapshots, idempotent order creation and customer/Admin/vendor-scoped order surfaces with cross-role and cross-vendor integration tests. Payment and voucher state must remain explicitly simulated/not issued until the later provider and voucher gates pass.
+
+No Dealora pilot feedback was available in this run. Continue to recommend a closed, consented pilot with customers, vendors, Admin operators and accessibility participants; keep participant notes private and separate observed behavior from interpretation.
