@@ -10,6 +10,9 @@ https://github.com/amit020892/Dealora/releases
 ## Unreleased
 
 ### Documentation
+- Add the 1 January 2027 payment-market reassessment: record current customer and merchant feedback evidence, Groupon redemption/commission patterns, and Stripe Connect's India availability and funds-flow limitations. Keep provider selection blocked pending launch-jurisdiction and legal/funds-flow confirmation; no application behavior changed.
+
+### Documentation
 - Add the 31 December market-readiness reassessment with refreshed customer review/app-store metadata, customer and merchant community discussion, seller-platform reviews and current Groupon merchant documentation. Record evidence limitations and confirm the three-portal feature requirement remains outstanding; no application behavior changed.
 
 ### Documentation
