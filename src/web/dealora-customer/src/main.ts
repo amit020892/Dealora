@@ -87,7 +87,7 @@ class AppComponent implements OnInit, OnDestroy {
  currencies=[{code:'INR'},{code:'AUD'},{code:'JPY'},{code:'VND'},{code:'IDR'}];
  regionCode='IN';language='en';currency='INR';locale='en-IN';translations:Record<string,string>={};exchangeRates:Record<string,number>={INR:1};rateUpdatedAt='';rateSource='ExchangeRate-API';rateLoading=false;
 
- cart:CartLine[]=[];showCart=false;showCheckout=false;checkoutComplete=false;activeCategory='';cartAvailabilityError='';lastOrderId='';lastPaymentDisplay='';purchasedLines:CartLine[]=[];purchasedTotal=0;
+ cart:CartLine[]=[];showCart=false;showCheckout=false;checkoutComplete=false;activeCategory='';cartAvailabilityError='';lastOrderId='';purchasedLines:CartLine[]=[];purchasedTotal=0;
  customer={name:'',email:'',phone:'',address:''};paymentMethod='UPI';lastPaymentDisplay='Razorpay UPI (demo)';
  get paymentProviderDescription(){return this.paymentMethod==='UPI'?'Razorpay UPI · Simulated app / QR hand-off':this.paymentMethod==='Card'?'Stripe · Simulated secure card checkout':this.paymentMethod==='ApplePay'?'Stripe · Apple Pay eligibility and confirmation preview':'Pay at merchant · No online payment';}
  get paymentProviderName(){return this.paymentMethod==='UPI'?'Razorpay':this.paymentMethod==='Card'?'Stripe':this.paymentMethod==='ApplePay'?'Stripe / Apple Pay':'Pay at merchant';}
