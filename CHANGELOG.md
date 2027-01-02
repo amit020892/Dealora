@@ -124,3 +124,6 @@ baseline summary, not a claim that a new release was published on this date.
 6. Do not describe an unmerged PR, failed build, or unverified deployment as shipped.
 7. Do not publish an empty release merely to create a daily release. Release only a meaningful,
    validated change.
+
+### Documentation
+- Add the 2 January 2027 India marketplace payment reassessment: compare official Cashfree Easy Split, Razorpay Route and Zoho Payments Split documentation; record provider eligibility/approval and settlement-state constraints; update payout-ledger and moderation requirements. No provider selected and no application/payment behavior changed.
